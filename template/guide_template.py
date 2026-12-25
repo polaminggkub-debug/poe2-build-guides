@@ -41,6 +41,174 @@ def icon_with_name(icons, key, label=None):
     )
 
 
+def action_card(
+    cid,
+    num,
+    title,
+    necessity,
+    nec_cls,
+    cost,
+    where,
+    removes=None,
+    adds=None,
+    gain=None,
+    fallback=None,
+    warning=None,
+    trade_btns=None,
+    copy_text=None,
+    deep_title="ทำไมต้องเปลี่ยน?",
+    deep_html=None,
+):
+    """Render a standardized Action Checklist card enforcing 9-point Action schema."""
+    rm_html = "".join(
+        f'<div class="diff-row diff-rm"><span class="c-bad">🔴 ถอดออก:</span> {r}</div>'
+        for r in (removes or [])
+    )
+    add_html = "".join(
+        f'<div class="diff-row diff-add"><span class="c-good">🟢 ใส่เพิ่ม:</span> {a}</div>'
+        for a in (adds or [])
+    )
+    diff_block = f'<div class="ac-diff">{rm_html}{add_html}</div>' if (rm_html or add_html) else ""
+
+    warn_block = f'<div class="box box-warn" style="margin:8px 0;padding:10px 13px;"><span class="c-warn">⚠️ ข้อควรระวัง:</span> {warning}</div>' if warning else ""
+    gain_block = f'<div class="ac-kv"><b>ผลที่ได้:</b> {gain}</div>' if gain else ""
+    fb_block = f'<div class="ac-kv"><span class="note-sm"><b>ถ้ายังไม่มีทำอย่างไร:</b> {fallback}</span></div>' if fallback else ""
+
+    btns = []
+    for lbl, url in (trade_btns or []):
+        btns.append(f'<a class="btn-primary" href="{esc(url)}" target="_blank" rel="noopener">เปิด Trade: {esc(lbl)} ↗</a>')
+    if copy_text:
+        btns.append(f'<button class="btn-copy" type="button" onclick="copyTxt(this, {esc(json.dumps(copy_text, ensure_ascii=False))})">คัดลอกชื่อ</button>')
+    btn_block = f'<div class="ac-actions">{"".join(btns)}</div>' if btns else ""
+
+    deep_block = (
+        f'<details class="deep"><summary>▸ {esc(deep_title)}</summary>'
+        f'<div class="deep-body">{deep_html}</div></details>'
+        if deep_html else ""
+    )
+
+    return f'''
+    <div class="ac">
+      <div class="ac-head">
+        <input type="checkbox" class="ac-chk" data-id="{esc(cid)}">
+        <div class="ac-title-wrap">
+          <h3><span class="ac-num">{esc(num)}</span>{esc(title)}</h3>
+          <div class="ac-badges">
+            <span class="pill {esc(nec_cls)}">{esc(necessity)}</span>
+            <span class="pill p-cost">งบประมาณ: {esc(cost)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="ac-where">📍 ทำที่ไหน: {where}</div>
+      {diff_block}
+      {gain_block}
+      {fb_block}
+      {warn_block}
+      {btn_block}
+      {deep_block}
+    </div>'''
+
+
+def equipment_card(
+    icons,
+    icon_key,
+    name,
+    slot,
+    necessity,
+    nec_cls,
+    price,
+    tier_label,
+    tier_cls,
+    replaces,
+    dps_delta,
+    dps_cls,
+    mana_delta,
+    def_delta,
+    spec_rows,
+    fallback,
+    tier_rows=None,
+    warning=None,
+    trade_btns=None,
+    copy_str=None,
+):
+    """Render a standardized Equipment Card with mandatory price, replaced item, and DPS/Mana/EHP deltas."""
+    src = icons.get(icon_key, "")
+    if not src:
+        raise RuntimeError(f"Missing base64 icon for key: {icon_key}")
+
+    tbl = "\n".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in spec_rows)
+
+    tier_tbl = ""
+    if tier_rows:
+        t_body = "\n".join(
+            f"<tr><td>{esc(t_name)}</td><td>{esc(t_price)}</td><td>{esc(t_gain)}</td></tr>"
+            for t_name, t_price, t_gain in tier_rows
+        )
+        tier_tbl = (
+            '<div class="tbl-wrap" style="margin:2px 0;">'
+            '<table><thead><tr><th>แผน</th><th>ราคา</th><th>ผลเพิ่มเทียบก่อนหน้า</th></tr></thead>'
+            f'<tbody>{t_body}</tbody></table></div>'
+        )
+
+    warn_block = (
+        f'<div class="box box-warn" style="margin:2px 0;padding:8px 11px;font-size:14px;">'
+        f'<span class="c-warn">⚠️ ข้อควรระวัง:</span> {esc(warning)}</div>'
+        if warning else ""
+    )
+
+    btns = [
+        f'<a class="btn-primary" href="{esc(url)}" target="_blank" rel="noopener">เปิด Trade: {esc(lbl)} ↗</a>'
+        for lbl, url in (trade_btns or [])
+    ]
+    if copy_str:
+        btns.append(
+            f'<button class="btn-copy" type="button" onclick="copyTxt(this, {esc(json.dumps(copy_str, ensure_ascii=False))})">คัดลอกชื่อ</button>'
+        )
+    btn_block = f'<div class="ac-actions" style="margin-top:auto;">{"".join(btns)}</div>' if btns else ""
+
+    return f'''
+    <div class="eq-card">
+      <div class="eq-head">
+        <img class="ic36" src="{src}" alt="{esc(name)}" loading="lazy">
+        <div style="min-width:0;flex:1;">
+          <div class="ac-badges" style="margin-top:0;">
+            <span class="pill {esc(nec_cls)}">{esc(necessity)} · {esc(slot)}</span>
+            <span class="pill {esc(tier_cls)}">{esc(tier_label)}</span>
+            <span class="pill p-cost">ราคา: {esc(price)}</span>
+          </div>
+          <h3 style="margin:6px 0 0;font-size:19px;">{esc(name)}</h3>
+        </div>
+      </div>
+
+      <div class="eq-replaces">🔄 แทนที่: <b>{esc(replaces)}</b></div>
+
+      <div class="eq-impact">
+        <div class="eq-imp-cell">
+          <div class="eq-imp-lbl">ผลต่อ DPS</div>
+          <div class="eq-imp-val {esc(dps_cls)}">{esc(dps_delta)}</div>
+        </div>
+        <div class="eq-imp-cell">
+          <div class="eq-imp-lbl">Mana / Spirit</div>
+          <div class="eq-imp-val c-info">{esc(mana_delta)}</div>
+        </div>
+        <div class="eq-imp-cell">
+          <div class="eq-imp-lbl">EHP / Stat / Res</div>
+          <div class="eq-imp-val">{esc(def_delta)}</div>
+        </div>
+      </div>
+
+      {tier_tbl}
+
+      <div class="tbl-wrap" style="margin:2px 0;">
+        <table><thead><tr><th>ระดับ</th><th>สเปกที่ต้องหา</th></tr></thead><tbody>{tbl}</tbody></table>
+      </div>
+
+      {warn_block}
+      <p class="note-sm" style="margin:0;"><b>ถ้ายังไม่มี:</b> {esc(fallback)}</p>
+      {btn_block}
+    </div>'''
+
+
 def render_page(
     *,
     page_title,
@@ -275,6 +443,7 @@ def render_page(
   .c-bad {{ color: var(--red); font-weight: 700; }}
   .c-warn {{ color: var(--yellow); font-weight: 700; }}
   .c-info {{ color: var(--blue); font-weight: 700; }}
+  .c-opt {{ color: var(--muted); font-weight: 700; }}
 
   .pill {{
     display: inline-block;
@@ -455,7 +624,7 @@ def render_page(
   details.deep .deep-body {{ font-size: 15px; color: #cbd5e1; max-width: 740px; }}
 
   /* Equipment & Proof Gallery */
-  .eq-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }}
+  .eq-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }}
   .eq-card {{
     background: var(--card);
     border: 1px solid var(--border);
@@ -465,7 +634,32 @@ def render_page(
     flex-direction: column;
     gap: 10px;
   }}
-  .eq-head {{ display: flex; gap: 10px; align-items: center; }}
+  .eq-head {{ display: flex; gap: 11px; align-items: flex-start; }}
+  .eq-replaces {{
+    font-size: 14.5px;
+    color: var(--muted);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }}
+  .eq-impact {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }}
+  .eq-imp-cell {{
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }}
+  .eq-imp-lbl {{ font-size: 12.5px; color: var(--muted); }}
+  .eq-imp-val {{ font-size: 14.5px; font-weight: 700; color: var(--white); line-height: 1.35; margin-top: 2px; }}
+  @media (max-width: 600px) {{
+    .eq-grid {{ grid-template-columns: 1fr; }}
+    .eq-impact {{ grid-template-columns: 1fr; }}
+  }}
   .gal-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }}
   .gal-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }}
   .gal-title {{ padding: 9px 12px; font-size: 14.5px; font-weight: 700; color: var(--white); background: var(--card2); border-bottom: 1px solid var(--border); }}
