@@ -9,10 +9,90 @@ import base64
 import gzip
 import html
 import json
+import re
 
 
 def esc(s):
     return html.escape(str(s), quote=True)
+
+
+def _infer_tone(txt, default="neutral"):
+    """Infer semantic tone (pos/neg/warn/neutral) from metric text."""
+    s = str(txt)
+    if any(k in s for k in ["ระวัง", "ห้าม", "เสีย", "ต้องมี", "ต้องเตรียม"]):
+        return "warn"
+    if re.search(r'(?:^|[\s(])(?:−|(?<!\d)-)\d', s) or "ลดลง" in s:
+        # Check if net positive exists alongside minor cost (e.g. "+51.9% ... −" handled per-cell)
+        if not re.search(r'(?:^|[\s(])\+\d', s):
+            return "neg"
+    if "0.0%" in s or "เท่าเดิม" in s:
+        return "neutral"
+    if re.search(r'(?:^|[\s(])\+\d', s) or "ดีขึ้น" in s or "เปิด " in s:
+        return "pos"
+    return default
+
+
+def _render_delta_grid(deltas, cols=4):
+    """Render a 4-column colored Delta Strip for Action Cards & Equipment Cards."""
+    if not deltas:
+        return ""
+    cards = []
+    for item in deltas:
+        if len(item) == 4:
+            lbl, val, sub, tone = item
+        elif len(item) == 3:
+            lbl, val, third = item
+            if third in ("pos", "neg", "warn", "info", "neutral"):
+                sub, tone = "", third
+            else:
+                sub, tone = third, _infer_tone(val)
+        else:
+            lbl, val = item[0], item[1]
+            sub, tone = "", _infer_tone(val)
+
+        tone_cls = f"d-{tone}" if tone in ("pos", "neg", "warn", "info", "neutral") else "d-neutral"
+        sub_html = f'<div class="d-sub">{esc(sub)}</div>' if sub else ""
+        cards.append(
+            f'<div class="delta-cell {tone_cls}">'
+            f'<div class="d-lbl">{esc(lbl)}</div>'
+            f'<div class="d-val">{esc(val)}</div>'
+            f'{sub_html}'
+            f'</div>'
+        )
+    grid_cls = "delta-grid" if cols == 4 else "delta-grid delta-grid-3"
+    return f'<div class="{grid_cls}">{"".join(cards)}</div>'
+
+
+_SKIP_COLORIZE_RE = re.compile(
+    r'(<script\b[^>]*>.*?</script>'
+    r'|<style\b[^>]*>.*?</style>'
+    r'|<code\b[^>]*>.*?</code>'
+    r'|<button\b[^>]*>.*?</button>'
+    r'|<a\b[^>]*>.*?</a>'
+    r'|<span\b[^>]*class="[^"]*\b(?:c-|pill|tier-|val-|d-)[^"]*"[^>]*>.*?</span>'
+    r'|<[^>]+>)',
+    re.S | re.I,
+)
+_POS_METRIC_RE = re.compile(
+    r'(?<![A-Za-z0-9/+\-])(\+\d+(?:[.,]\d+)?(?:\s*(?:–|ถึง)\s*\+?\d+(?:[.,]\d+)?)?(?:\s*(?:%|K|M|/s|ต่อวิ|ต่อศพ|EHP|Mana(?:/นัด|/s)?|Spirit|Stacks?|Str(?:ength)?|Dex(?:terity)?|Int(?:elligence)?|Proj(?:ectile)?|Arrow|Level))?)(?![A-Za-z0-9])'
+)
+_NEG_METRIC_RE = re.compile(
+    r'(?<![A-Za-z0-9/+\-−])((?:−|(?<!\d)-)\d+(?:[.,]\d+)?(?:\s*(?:–|ถึง)\s*[−-]?\d+(?:[.,]\d+)?)?(?:\s*(?:%|K|M|/s|ต่อวิ|EHP|Mana(?:/นัด|/s)?))?)(?![A-Za-z0-9])'
+)
+
+
+def colorize_metrics(fragment):
+    """Automatically highlight +values in emerald green and -values in coral red outside tags/links."""
+    parts = _SKIP_COLORIZE_RE.split(fragment)
+    out = []
+    for idx, part in enumerate(parts):
+        if idx % 2 == 1 or not part:
+            out.append(part)
+            continue
+        txt = _POS_METRIC_RE.sub(r'<span class="val-pos">\1</span>', part)
+        txt = _NEG_METRIC_RE.sub(r'<span class="val-neg">\1</span>', txt)
+        out.append(txt)
+    return "".join(out)
 
 
 def verify_securable_urls(urls_dict):
@@ -51,6 +131,7 @@ def action_card(
     where,
     removes=None,
     adds=None,
+    deltas=None,
     gain=None,
     fallback=None,
     warning=None,
@@ -59,7 +140,7 @@ def action_card(
     deep_title="ทำไมต้องเปลี่ยน?",
     deep_html=None,
 ):
-    """Render a standardized Action Checklist card enforcing 9-point Action schema."""
+    """Render a standardized Action Checklist card enforcing 9-point Action schema + 4-cell colored deltas."""
     rm_html = "".join(
         f'<div class="diff-row diff-rm"><span class="c-bad">🔴 ถอดออก:</span> {r}</div>'
         for r in (removes or [])
@@ -70,6 +151,7 @@ def action_card(
     )
     diff_block = f'<div class="ac-diff">{rm_html}{add_html}</div>' if (rm_html or add_html) else ""
 
+    deltas_block = _render_delta_grid(deltas, cols=4) if deltas else ""
     warn_block = f'<div class="box box-warn" style="margin:8px 0;padding:10px 13px;"><span class="c-warn">⚠️ ข้อควรระวัง:</span> {warning}</div>' if warning else ""
     gain_block = f'<div class="ac-kv"><b>ผลที่ได้:</b> {gain}</div>' if gain else ""
     fb_block = f'<div class="ac-kv"><span class="note-sm"><b>ถ้ายังไม่มีทำอย่างไร:</b> {fallback}</span></div>' if fallback else ""
@@ -87,20 +169,22 @@ def action_card(
         if deep_html else ""
     )
 
+    card_tone = "ac-req" if nec_cls == "p-req" else ("ac-rec" if nec_cls == "p-rec" else "ac-opt")
     return f'''
-    <div class="ac">
+    <div class="ac {card_tone}">
       <div class="ac-head">
         <input type="checkbox" class="ac-chk" data-id="{esc(cid)}">
         <div class="ac-title-wrap">
           <h3><span class="ac-num">{esc(num)}</span>{esc(title)}</h3>
           <div class="ac-badges">
             <span class="pill {esc(nec_cls)}">{esc(necessity)}</span>
-            <span class="pill p-cost">งบประมาณ: {esc(cost)}</span>
+            <span class="pill p-price">ราคา: {esc(cost)}</span>
           </div>
         </div>
       </div>
       <div class="ac-where">📍 ทำที่ไหน: {where}</div>
       {diff_block}
+      {deltas_block}
       {gain_block}
       {fb_block}
       {warn_block}
@@ -121,27 +205,29 @@ def equipment_card(
     tier_cls,
     replaces,
     dps_delta,
-    dps_cls,
-    mana_delta,
-    def_delta,
-    spec_rows,
-    fallback,
+    dps_cls=None,
+    mana_delta=None,
+    def_delta=None,
+    spec_rows=None,
+    fallback="",
     tier_rows=None,
     warning=None,
     trade_btns=None,
     copy_str=None,
+    deltas=None,
+    stat_delta=None,
 ):
-    """Render a standardized Equipment Card with mandatory price, replaced item, and DPS/Mana/EHP deltas."""
+    """Render a standardized Equipment Card with colored 4-cell DPS/Mana/EHP/Stat deltas & price badge."""
     src = icons.get(icon_key, "")
     if not src:
         raise RuntimeError(f"Missing base64 icon for key: {icon_key}")
 
-    tbl = "\n".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in spec_rows)
+    tbl = "\n".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in (spec_rows or []))
 
     tier_tbl = ""
     if tier_rows:
         t_body = "\n".join(
-            f"<tr><td>{esc(t_name)}</td><td>{esc(t_price)}</td><td>{esc(t_gain)}</td></tr>"
+            f"<tr><td>{esc(t_name)}</td><td><span class=\"price-txt\">{esc(t_price)}</span></td><td>{esc(t_gain)}</td></tr>"
             for t_name, t_price, t_gain in tier_rows
         )
         tier_tbl = (
@@ -149,6 +235,19 @@ def equipment_card(
             '<table><thead><tr><th>แผน</th><th>ราคา</th><th>ผลเพิ่มเทียบก่อนหน้า</th></tr></thead>'
             f'<tbody>{t_body}</tbody></table></div>'
         )
+
+    if deltas:
+        impact_block = _render_delta_grid(deltas, cols=4)
+    else:
+        dps_tone = "pos" if dps_cls == "c-good" else ("neg" if dps_cls == "c-bad" else ("warn" if dps_cls == "c-warn" else _infer_tone(dps_delta)))
+        built = [
+            ("⚔️ ผลต่อ DPS", dps_delta, dps_tone),
+            ("💧 Mana / Spirit", mana_delta or "เท่าเดิม", _infer_tone(mana_delta or "")),
+            ("🛡️ ผลต่อ EHP", def_delta or "0.0% (เท่าเดิม)", _infer_tone(def_delta or "")),
+        ]
+        if stat_delta:
+            built.append(("🧬 Stat / เงื่อนไข", stat_delta, _infer_tone(stat_delta, "info")))
+        impact_block = _render_delta_grid(built, cols=4 if stat_delta else 3)
 
     warn_block = (
         f'<div class="box box-warn" style="margin:2px 0;padding:8px 11px;font-size:14px;">'
@@ -166,15 +265,16 @@ def equipment_card(
         )
     btn_block = f'<div class="ac-actions" style="margin-top:auto;">{"".join(btns)}</div>' if btns else ""
 
+    eq_tier_cls = f"eq-{tier_cls}" if tier_cls in ("tier-cheap", "tier-med", "tier-high", "tier-bis") else ""
     return f'''
-    <div class="eq-card">
+    <div class="eq-card {eq_tier_cls}">
       <div class="eq-head">
         <img class="ic36" src="{src}" alt="{esc(name)}" loading="lazy">
         <div style="min-width:0;flex:1;">
           <div class="ac-badges" style="margin-top:0;">
             <span class="pill {esc(nec_cls)}">{esc(necessity)} · {esc(slot)}</span>
             <span class="pill {esc(tier_cls)}">{esc(tier_label)}</span>
-            <span class="pill p-cost">ราคา: {esc(price)}</span>
+            <span class="pill p-price">ราคา: {esc(price)}</span>
           </div>
           <h3 style="margin:6px 0 0;font-size:19px;">{esc(name)}</h3>
         </div>
@@ -182,20 +282,7 @@ def equipment_card(
 
       <div class="eq-replaces">🔄 แทนที่: <b>{esc(replaces)}</b></div>
 
-      <div class="eq-impact">
-        <div class="eq-imp-cell">
-          <div class="eq-imp-lbl">ผลต่อ DPS</div>
-          <div class="eq-imp-val {esc(dps_cls)}">{esc(dps_delta)}</div>
-        </div>
-        <div class="eq-imp-cell">
-          <div class="eq-imp-lbl">Mana / Spirit</div>
-          <div class="eq-imp-val c-info">{esc(mana_delta)}</div>
-        </div>
-        <div class="eq-imp-cell">
-          <div class="eq-imp-lbl">EHP / Stat / Res</div>
-          <div class="eq-imp-val">{esc(def_delta)}</div>
-        </div>
-      </div>
+      {impact_block}
 
       {tier_tbl}
 
@@ -439,11 +526,12 @@ def render_page(
   }}
 
   /* Semantic Text & Pills */
-  .c-good {{ color: var(--green); font-weight: 700; }}
-  .c-bad {{ color: var(--red); font-weight: 700; }}
-  .c-warn {{ color: var(--yellow); font-weight: 700; }}
-  .c-info {{ color: var(--blue); font-weight: 700; }}
-  .c-opt {{ color: var(--muted); font-weight: 700; }}
+  .c-good, .val-pos {{ color: #34d399; font-weight: 700; }}
+  .c-bad, .val-neg {{ color: #fb7185; font-weight: 700; }}
+  .c-warn, .val-warn {{ color: #fbbf24; font-weight: 700; }}
+  .c-info {{ color: #60a5fa; font-weight: 700; }}
+  .c-opt, .val-neutral {{ color: #94a3b8; font-weight: 700; }}
+  .price-txt {{ color: #fcd34d; font-weight: 700; }}
 
   .pill {{
     display: inline-block;
@@ -452,16 +540,30 @@ def render_page(
     padding: 2px 10px;
     border-radius: 999px;
   }}
-  .p-req {{ background: rgba(248, 113, 113, .16); color: var(--red); }}
-  .p-rec {{ background: rgba(52, 211, 153, .16); color: var(--green); }}
-  .p-opt {{ background: rgba(148, 163, 184, .16); color: var(--muted); }}
-  .p-cost {{ background: rgba(96, 165, 250, .15); color: var(--blue); }}
+  .p-req {{ background: rgba(248, 113, 113, .16); color: #fda4af; border: 1px solid rgba(248, 113, 113, .32); }}
+  .p-rec {{ background: rgba(52, 211, 153, .16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, .32); }}
+  .p-opt {{ background: rgba(148, 163, 184, .16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, .28); }}
+  .p-cost {{ background: rgba(96, 165, 250, .15); color: #93c5fd; border: 1px solid rgba(96, 165, 250, .32); }}
+  .p-price {{ background: rgba(245, 158, 11, .16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, .40); }}
+
+  /* Section header badge */
+  .sec-num {{
+    display: inline-block;
+    background: rgba(56, 189, 248, .15);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, .35);
+    border-radius: 8px;
+    padding: 1px 9px;
+    font-weight: 700;
+    margin-right: 8px;
+    font-size: 0.84em;
+  }}
 
   /* Budget Tier Badges ONLY */
-  .tier-cheap {{ background: rgba(52, 211, 153, .18); color: var(--green); }}
-  .tier-med {{ background: rgba(251, 191, 36, .18); color: var(--yellow); }}
-  .tier-high {{ background: rgba(192, 132, 252, .20); color: var(--purple); }}
-  .tier-bis {{ background: rgba(34, 211, 238, .20); color: var(--cyan); }}
+  .tier-cheap {{ background: rgba(52, 211, 153, .18); color: #34d399; border: 1px solid rgba(52, 211, 153, .35); }}
+  .tier-med {{ background: rgba(251, 191, 36, .18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, .35); }}
+  .tier-high {{ background: rgba(192, 132, 252, .20); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, .38); }}
+  .tier-bis {{ background: rgba(34, 211, 238, .20); color: #22d3ee; border: 1px solid rgba(34, 211, 238, .38); }}
 
   /* KPI Grid */
   .kpi-grid {{
@@ -471,11 +573,15 @@ def render_page(
     margin: 16px 0 18px;
   }}
   .kpi {{
-    background: var(--card);
+    background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(14,19,29,.85)), var(--card);
     border: 1px solid var(--border);
+    border-top: 3px solid rgba(96, 165, 250, .55);
     border-radius: 12px;
     padding: 13px 15px;
   }}
+  .kpi:nth-child(2) {{ border-top-color: rgba(52, 211, 153, .65); }}
+  .kpi:nth-child(3) {{ border-top-color: rgba(248, 113, 113, .65); }}
+  .kpi:nth-child(4) {{ border-top-color: rgba(251, 191, 36, .65); }}
   .kpi-lbl {{ font-size: 14px; color: var(--muted); }}
   .kpi-val {{ font-size: 23px; font-weight: 700; color: var(--white); margin-top: 2px; }}
 
@@ -487,9 +593,9 @@ def render_page(
     padding: 16px 18px;
     margin-bottom: 16px;
   }}
-  .box-start {{ border-left: 4px solid var(--green); }}
-  .box-warn {{ border-left: 4px solid var(--yellow); background: rgba(251, 191, 36, .06); }}
-  .box-info {{ border-left: 4px solid var(--blue); }}
+  .box-start {{ border-left: 4px solid var(--green); background: linear-gradient(135deg, rgba(52, 211, 153, .11), rgba(21, 27, 40, .96)); }}
+  .box-warn {{ border-left: 4px solid var(--yellow); background: linear-gradient(135deg, rgba(251, 191, 36, .10), rgba(21, 27, 40, .96)); }}
+  .box-info {{ border-left: 4px solid var(--blue); background: linear-gradient(135deg, rgba(96, 165, 250, .10), rgba(21, 27, 40, .96)); }}
   .grid2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 16px; }}
 
   /* Tables (Max 5 Columns on Main Sections!) */
@@ -502,8 +608,58 @@ def render_page(
   }}
   table {{ width: 100%; border-collapse: collapse; font-size: 15px; }}
   th, td {{ padding: 10px 13px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }}
-  th {{ background: var(--card2); color: var(--muted); font-size: 14px; font-weight: 700; }}
+  th {{ background: #101726; color: #cbd5e1; font-size: 14px; font-weight: 700; }}
+  tbody tr:nth-child(even) {{ background: rgba(255, 255, 255, .018); }}
   tr:last-child td {{ border-bottom: none; }}
+
+  /* 4-Cell Colored Delta Strip (Action Cards & Equipment Cards) */
+  .delta-grid {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0 6px;
+  }}
+  .delta-grid-3 {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+  .delta-cell {{
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+  }}
+  .delta-cell.d-pos {{
+    background: linear-gradient(135deg, rgba(52, 211, 153, .13), rgba(14, 19, 29, .95));
+    border-color: rgba(52, 211, 153, .36);
+    border-left-color: #34d399;
+  }}
+  .delta-cell.d-neg {{
+    background: linear-gradient(135deg, rgba(248, 113, 113, .13), rgba(14, 19, 29, .95));
+    border-color: rgba(248, 113, 113, .38);
+    border-left-color: #fb7185;
+  }}
+  .delta-cell.d-warn {{
+    background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(14, 19, 29, .95));
+    border-color: rgba(251, 191, 36, .38);
+    border-left-color: #fbbf24;
+  }}
+  .delta-cell.d-info {{
+    background: linear-gradient(135deg, rgba(96, 165, 250, .12), rgba(14, 19, 29, .95));
+    border-color: rgba(96, 165, 250, .35);
+    border-left-color: #60a5fa;
+  }}
+  .delta-cell.d-neutral {{
+    background: rgba(148, 163, 184, .06);
+    border-color: #293449;
+    border-left-color: #64748b;
+  }}
+  .d-lbl {{ font-size: 12.5px; color: var(--muted); font-weight: 600; }}
+  .d-val {{ font-size: 15px; font-weight: 700; color: var(--white); line-height: 1.35; margin-top: 2px; }}
+  .delta-cell.d-pos .d-val, .delta-cell.d-pos .val-pos {{ color: #34d399; }}
+  .delta-cell.d-neg .d-val, .delta-cell.d-neg .val-pos, .delta-cell.d-neg .val-neg {{ color: #fb7185; }}
+  .delta-cell.d-warn .d-val, .delta-cell.d-warn .val-pos, .delta-cell.d-warn .val-neg {{ color: #fbbf24; }}
+  .delta-cell.d-info .d-val, .delta-cell.d-info .val-pos {{ color: #7dd3fc; }}
+  .delta-cell.d-neutral .d-val {{ color: #cbd5e1; }}
+  .d-sub {{ font-size: 12.5px; color: var(--muted); margin-top: 2px; }}
 
   /* Tier Tabs */
   .tier-tabs {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }}
@@ -531,10 +687,14 @@ def render_page(
   .ac {{
     background: var(--card);
     border: 1px solid var(--border);
+    border-left: 4px solid rgba(96, 165, 250, .55);
     border-radius: 14px;
     padding: 18px 20px;
     transition: border-color .15s, opacity .15s;
   }}
+  .ac.ac-req {{ border-left-color: rgba(248, 113, 113, .70); }}
+  .ac.ac-rec {{ border-left-color: rgba(52, 211, 153, .70); }}
+  .ac.ac-opt {{ border-left-color: rgba(148, 163, 184, .55); }}
   .ac.done {{ opacity: .65; border-color: rgba(52, 211, 153, .45); }}
   .ac-head {{
     display: flex;
@@ -624,16 +784,21 @@ def render_page(
   details.deep .deep-body {{ font-size: 15px; color: #cbd5e1; max-width: 740px; }}
 
   /* Equipment & Proof Gallery */
-  .eq-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }}
+  .eq-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }}
   .eq-card {{
     background: var(--card);
     border: 1px solid var(--border);
+    border-top: 3px solid var(--blue);
     border-radius: 14px;
     padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }}
+  .eq-card.eq-tier-cheap {{ border-top-color: #34d399; }}
+  .eq-card.eq-tier-med {{ border-top-color: #fbbf24; }}
+  .eq-card.eq-tier-high {{ border-top-color: #c084fc; }}
+  .eq-card.eq-tier-bis {{ border-top-color: #22d3ee; }}
   .eq-head {{ display: flex; gap: 11px; align-items: flex-start; }}
   .eq-replaces {{
     font-size: 14.5px;
@@ -643,22 +808,9 @@ def render_page(
     border-radius: 8px;
     padding: 6px 10px;
   }}
-  .eq-impact {{
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }}
-  .eq-imp-cell {{
-    background: var(--card2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 10px;
-  }}
-  .eq-imp-lbl {{ font-size: 12.5px; color: var(--muted); }}
-  .eq-imp-val {{ font-size: 14.5px; font-weight: 700; color: var(--white); line-height: 1.35; margin-top: 2px; }}
   @media (max-width: 600px) {{
     .eq-grid {{ grid-template-columns: 1fr; }}
-    .eq-impact {{ grid-template-columns: 1fr; }}
+    .delta-grid, .delta-grid-3 {{ grid-template-columns: 1fr; }}
   }}
   .gal-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }}
   .gal-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }}
@@ -740,45 +892,45 @@ def render_page(
 
     <main class="main">
       <section id="s01" class="sec">
-        {overview_html}
+        {colorize_metrics(overview_html)}
       </section>
       <section id="s02" class="sec">
         <h2><span class="sec-num">02</span> Current Setup — สถานะตัวละครตอนนี้</h2>
-        {current_setup_html}
+        {colorize_metrics(current_setup_html)}
       </section>
       <section id="s03" class="sec">
         <h2><span class="sec-num">03</span> Progression — เลือกแผนตามงบประมาณ</h2>
-        {progression_html}
+        {colorize_metrics(progression_html)}
       </section>
       <section id="s04" class="sec">
         <h2><span class="sec-num">04</span> Action Checklist — ขั้นตอนลงมือทำ</h2>
-        {checklist_html}
+        {colorize_metrics(checklist_html)}
       </section>
       <section id="s05" class="sec">
         <h2><span class="sec-num">05</span> How to Play — วิธีเล่นจริงตามสถานการณ์</h2>
-        {how_to_play_html}
+        {colorize_metrics(how_to_play_html)}
       </section>
       <section id="s06" class="sec">
         <h2><span class="sec-num">06</span> Skill Gems — สกิลและ Support Gem</h2>
-        {skill_gems_html}
+        {colorize_metrics(skill_gems_html)}
       </section>
       <section id="s07" class="sec">
         <h2><span class="sec-num">07</span> Passive Tree — การลงแต้มและ Ascendancy</h2>
-        {passive_tree_html}
+        {colorize_metrics(passive_tree_html)}
       </section>
       <section id="s08" class="sec">
         <h2><span class="sec-num">08</span> Equipment — ของที่ต้องใช้และลิงก์ซื้อ</h2>
-        {equipment_html}
+        {colorize_metrics(equipment_html)}
       </section>
       <section id="s09" class="sec">
         <h2><span class="sec-num">09</span> Troubleshooting — ปัญหาที่พบบ่อย</h2>
-        {troubleshooting_html}
+        {colorize_metrics(troubleshooting_html)}
       </section>
       <section id="s10" class="sec">
         <h2><span class="sec-num">10</span> Advanced Details — ข้อมูลเชิงลึกและหลักฐาน</h2>
-        {advanced_html}
+        {colorize_metrics(advanced_html)}
       </section>
-      <footer>{footer_text}</footer>
+      <footer>{colorize_metrics(footer_text)}</footer>
     </main>
   </div>
 
