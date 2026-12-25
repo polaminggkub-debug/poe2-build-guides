@@ -4,62 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PoE 2 Build Guides · Conquerors of Wraeclast (Patch 1.0)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b0e14; --card: #141923; --border: #252c3d;
-    --gold: #e0b861; --gold-dim: #8a6d2f; --text: #e6ebf5; --muted: #94a3b8;
-    --green: #34d399; --cyan: #22d3ee;
+    --bg: #0b0e14; --card: #151b28; --card2: #0e131d; --border: #252e42;
+    --white: #f8fafc; --text: #e2e8f0; --muted: #94a3b8;
+    --green: #34d399; --yellow: #fbbf24; --purple: #c084fc; --cyan: #22d3ee; --blue: #60a5fa;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: "Segoe UI", Tahoma, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.6;
+    margin: 0; font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.72;
     min-height: 100vh; display: flex; flex-direction: column;
   }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 48px 20px; width: 100%; }
-  h1 { margin: 0 0 8px; font-size: 28px; color: #fff; }
-  .sub { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px; width: 100%; }
+  h1 { margin: 0 0 8px; font-size: 32px; color: var(--white); line-height: 1.25; }
+  .sub { color: var(--muted); font-size: 16px; margin: 0 0 28px; max-width: 740px; }
   .card {
-    background: linear-gradient(135deg, rgba(224,184,97,.08), rgba(34,211,238,.06)), var(--card);
-    border: 1px solid var(--gold-dim); border-radius: 16px; padding: 22px 24px;
-    display: flex; flex-direction: column; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+    display: flex; flex-direction: column; gap: 14px;
   }
-  .badge {
-    display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 800;
-    padding: 3px 10px; border-radius: 999px; background: rgba(52,211,153,.16); color: var(--green);
-  }
-  .card h2 { margin: 0; font-size: 22px; color: var(--gold); }
-  .card p { margin: 0; color: #cbd5e1; font-size: 14.5px; }
+  .card h2 { margin: 0; font-size: 22px; color: var(--white); }
+  .card p { margin: 0; color: var(--text); max-width: 720px; }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
-    background: #0f172a; border: 1px solid #1e293b; color: #fde68a;
-  }
+  .pill { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
+  .t-c { background: rgba(52,211,153,.18); color: var(--green); }
+  .t-m { background: rgba(251,191,36,.18); color: var(--yellow); }
+  .t-h { background: rgba(192,132,252,.20); color: var(--purple); }
+  .t-b { background: rgba(34,211,238,.20); color: var(--cyan); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
   .btn {
-    display: inline-block; align-self: flex-start; margin-top: 4px;
-    background: var(--gold); color: #0a0c11; text-decoration: none; font-weight: 800;
-    padding: 11px 20px; border-radius: 10px; font-size: 15px;
+    display: inline-block; background: rgba(96,165,250,.16); color: var(--blue);
+    border: 1px solid rgba(96,165,250,.45); text-decoration: none; font-weight: 700;
+    padding: 10px 18px; border-radius: 10px; font-size: 15.5px;
   }
-  .btn:hover { filter: brightness(1.08); }
-  footer { margin-top: auto; padding: 20px; text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+  .btn:hover { background: rgba(96,165,250,.28); color: var(--white); }
+  .btn-sec {
+    display: inline-block; background: var(--card2); color: var(--text);
+    border: 1px solid var(--border); text-decoration: none; font-weight: 600;
+    padding: 10px 16px; border-radius: 10px; font-size: 15px;
+  }
+  .btn-sec:hover { border-color: var(--white); }
+  footer { margin-top: auto; padding: 20px; text-align: center; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); }
+  @media (max-width: 768px) {
+    body { font-size: 16px; }
+    h1 { font-size: 26px; }
+    .card h2 { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>⚔️ PoE 2 Build Guides (Patch 1.0 · Conquerors of Wraeclast)</h1>
-    <p class="sub">รวมคู่มือวิเคราะห์บิลด์และแผนอัปเกรดแยกตามงบ คำนวณจริงด้วย <strong>PoB2 v0.26.0</strong> + ลิงก์ซื้อ <strong>Instant Buyout</strong> (<code>securable</code>) + สกรีนช็อตเทียบ Top 30</p>
+    <h1>PoE 2 Build Guides · Patch 1.0</h1>
+    <p class="sub">คู่มือการเล่นและปรับแต่งตัวละครสำหรับเปิดดูคู่หน้าจอเกม ตามมาตรฐาน <b>PoE 2 Build Guide Standard v1.0</b> (คำนวณจริงด้วย PoB2 v0.26.0 และลิงก์ซื้อ Instant Buyout)</p>
 
     <div class="card">
-      <span class="badge">อัปเดตล่าสุด · 2026-12-24 (Lv.86)</span>
-      <h2>Arlimyyy — Poisonburst Arrow (Acolyte of Chayula)</h2>
-      <p>วิเคราะห์เจาะลึกแก้ปัญหา <strong>Mana หมดไว (−131.5/s) + Str ตัวแดง (7/25)</strong> พร้อมแผนอัปเกรด 4 ระดับงบ ตั้งแต่แทบฟรีจนถึง <strong>150 Divine BiS</strong> และเช็กลิสต์ติ๊กถูกเก็บไว้ในเครื่องเพื่อนได้เลย</p>
       <div class="pills">
-        <span class="pill">🟢 Cheap (&lt;1 Div): Net +29.6/s</span>
-        <span class="pill">🟡 Med (1–15d): 385.8k DPS</span>
-        <span class="pill">🔥 High (15–70d): 469.6k DPS</span>
-        <span class="pill">💎 BiS (70–150d): 766.6k–914.9k DPS · 32.8k EHP</span>
+        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
+        <span class="pill t-c">อัปเดตล่าสุด · Arlimyyy Level 86</span>
       </div>
-      <a class="btn" href="./arlimyyy/">เปิดคู่มือ Arlimyyy Lv.86 ฉบับเต็ม →</a>
+      <h2>Poisonburst Arrow — Acolyte of Chayula</h2>
+      <p>คู่มือแก้ปัญหา Mana หมดไว, ปรับค่า Strength ให้ครบ 25 และแผนอัปเกรด 4 ระดับงบ พร้อมวิธีเล่นจริง, ตาราง Support Gem ครบทุกสกิล และเช็กลิสต์จำสถานะ</p>
+      <div class="pills">
+        <span class="pill t-c">🟢 Cheap (&lt;1 Div): 236K DPS</span>
+        <span class="pill t-m">🟡 Medium (1–15 Div): 386K DPS</span>
+        <span class="pill t-h">🟣 High (15–70 Div): 470K DPS</span>
+        <span class="pill t-b">🔵 BiS (70–150 Div): 767K–915K DPS</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./arlimyyy/">เปิดคู่มือ Arlimyyy Level 86 →</a>
+        <a class="btn-sec" href="https://github.com/polaminggkub-debug/poe2-build-guides/blob/main/BUILD_GUIDE_STANDARD.md" target="_blank" rel="noopener">อ่านมาตรฐาน Build Guide v1.0 ↗</a>
+      </div>
     </div>
   </div>
   <footer>PoE 2 Conquerors of Wraeclast (Patch 1.0) · Static GitHub Pages Build Hub</footer>
