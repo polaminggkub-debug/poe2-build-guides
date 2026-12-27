@@ -149,5 +149,6 @@
 - [ ] ไม่มีคำสั่งซ้ำซ้อนโดยไม่จำเป็น
 - [ ] อ่านได้สะอาดบนมือถือและหน้าต่างเบราว์เซอร์กว้างครึ่งจอ (ตารางหลัก `<= 5` คอลัมน์)
 - [ ] **Trade2 & Patch 1.0 Policy:** ทุกลิงก์ Trade2 เป็น `"status":{"option":"securable"}` (`gunzip`-verified) และข้อมูลทั้งหมดตรง Patch 1.0 (`Conquerors of Wraeclast`)
+- [ ] **Passive Tree Visual Rule:** **ห้ามแสดงเลข ID ภายในของ PoB (`2134`, `17088`, `45709`, `60735`)** ให้คนอ่านเห็น — ต้องอธิบายด้วยตำแหน่งจริง (ชื่อ Notable/Keystone + โซน/ทิศ + ทางเชื่อม) และ**ต้องมีรูปภาพแผนผัง Passive Tree (แดง=ถอด / เขียว=ใส่ / เหลือง=ห้ามถอด) กดซูมได้** แสดงให้เห็นทันทีทั้งในการ์ด Action (`04`) และ `07 Passive Tree`
 - [ ] **Equipment & Upgrade Clarity:** ทุกการ์ดใน `08 Equipment` และ `04 Action Checklist` ระบุ **ราคาโดยประมาณ** และ **ผลต่างเป็นตัวเลข/เปอร์เซ็นต์ชัดเจน** (`% DPS`, `Mana`, `EHP/Stat`) ห้ามเขียนลอย ๆ ว่า "เพิ่มดาเมจอย่างชัดเจน" โดยไม่มีตัวเลข
 - [ ] **Offline/Asset Check:** `0` external `<img>` tags, `0` broken images (`brokenImgs == 0`)

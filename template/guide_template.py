@@ -137,6 +137,7 @@ def action_card(
     warning=None,
     trade_btns=None,
     copy_text=None,
+    visual_html=None,
     deep_title="ทำไมต้องเปลี่ยน?",
     deep_html=None,
 ):
@@ -186,6 +187,7 @@ def action_card(
       {diff_block}
       {deltas_block}
       {gain_block}
+      {f'<div class="ac-visual">{visual_html}</div>' if visual_html else ""}
       {fb_block}
       {warn_block}
       {btn_block}
@@ -764,7 +766,30 @@ def render_page(
   }}
   .btn-jump:hover {{ background: rgba(52, 211, 153, .28); }}
 
-  /* Deep Dive Details */
+  /* Deep Dive Details & Visual Passive Tree Maps */
+  .ac-visual {{
+    margin: 10px 0 4px;
+    background: #070a10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }}
+  .ac-visual-cap {{
+    padding: 7px 11px;
+    font-size: 13.5px;
+    color: var(--muted);
+    background: var(--card2);
+    border-top: 1px solid var(--border);
+  }}
+  .tree-diagram {{
+    width: 100%;
+    height: auto;
+    max-height: 440px;
+    object-fit: contain;
+    display: block;
+    background: #070a10;
+    cursor: zoom-in;
+  }}
   details.deep {{
     margin-top: 10px;
     background: var(--card2);
