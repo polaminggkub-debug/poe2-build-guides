@@ -539,6 +539,57 @@
     table { font-size: 14px; }
     th, td { padding: 8px 10px; }
   }
+
+/* Guide reader */
+.main {margin-inline:auto;overflow-wrap:anywhere}
+.main :is(.pill,.iname,.t-tab,.btn,.btn-sec,code) {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.main :is(.ac-title-wrap,.ac-head,.ac-diff,.ac-kv,.diff-row,.iname, .iname span) {min-width:0}
+.main img {max-width:100%}
+.main p {max-width:740px}
+.main .sec {border-top:1px solid var(--border);padding-top:24px;scroll-margin-top:85px}
+.main .ac {scroll-margin-top:92px}
+.main .ac.done {opacity:1}
+.ac-chk {flex:none}
+.ac-chk:focus-visible,.main :focus-visible {outline:3px solid #93c5fd;outline-offset:3px}
+.reader {padding:0 0 28px}
+.reader a {color:#a5d2ff;text-decoration:none}
+.reader a:hover {text-decoration:underline}
+.reader small {color:#b0bfd3;font-size:14px}
+.reader h1 {margin:14px 0 0;line-height:1.4}
+.reader .routes {display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 22px;font-size:16px;font-weight:600}
+.reader .next {background:linear-gradient(105deg,#132840,#111e30);border:1px solid #305478;border-radius:14px;padding:18px 20px}
+.reader label {display:block;color:#b1c8df;font-size:14px;margin-bottom:5px}
+.reader select {background:#101924;color:white;font:inherit;font-size:16px;width:100%;border:1px solid #46617a;border-radius:7px;padding:9px}
+.reader strong {display:block;font-size:20px;line-height:1.55;color:white;margin:5px 0 16px}
+.reader button {background:#9cd4ff;color:#081724;font:inherit;font-weight:700;cursor:pointer;padding:9px 18px;border:0;border-radius:8px}
+.reader button:hover {background:#cdeaff}
+.reader .status {display:flex;justify-content:space-between;gap:8px;margin:16px 0 0;color:#afcce7;font-size:15px}
+.reader .plan-link {font-size:15px;margin-left:14px}
+.sb-prog-top {gap:6px}
+#sbProgText {flex:none}
+.mob-drawer {position:fixed;inset:var(--bar,70px) 0 auto;max-height:calc(100dvh - var(--bar,70px));overflow:auto;z-index:49}
+.mob-left {min-width:0;flex:1;display:grid;gap:0}
+.mob-bar>div:last-child {flex:none}
+#mobTierBadge {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:14px}
+#mobProg {font-size:14px}
+.main .table-scroll {overflow-x:auto;max-width:100%}
+.main .tier-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.main .t-tab {text-align:left;line-height:1.5;min-height:46px;font-size:15px;white-space:normal}
+.main .t-tab.active {box-shadow:inset 4px 0 #93c5fd}
+.main .ac-head {align-items:flex-start}
+.main .ac-chk {width:24px;height:24px}
+.main .ac {border-radius:12px}
+@media(max-width:700px){
+  .main .tier-tabs {grid-template-columns:1fr}
+  .reader .next {padding:14px}
+  .reader strong {font-size:18px}
+  .mob-bar {padding:8px;gap:4px}
+  .mob-toggle,.mob-bar .btn-resume {padding:8px;font-size:14px}
+  .main :is(.ac,.eq,.box) {padding:12px}
+  .main .ac-diff {grid-template-columns:1fr}
+  .main .sec {margin-bottom:28px}
+}
+@media(prefers-reduced-motion:reduce){html {scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -1718,7 +1769,9 @@
 
 <script>
   const STORE_KEY = "chuckerrrr_v1_budget";
-  let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch {}
+  if (typeof state !== 'object' || Array.isArray(state)) state = {};
   if (!state.checks) state.checks = {};
   if (!state.tier) state.tier = 'cheap';
 
@@ -1730,7 +1783,8 @@
   };
 
   function saveState() {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch { one('.reader label').textContent = 'เลือกแผน · บันทึกได้เฉพาะหน้านี้'; }
   }
 
   function selectTier(tier, shouldScroll) {
@@ -1759,11 +1813,11 @@
     const total = chks.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
 
+    refreshReader(activePanel, done, total);
     const meta = TIER_META[state.tier] || TIER_META.cheap;
     const mobBadge = document.getElementById('mobTierBadge');
     mobBadge.textContent = meta.label;
     mobBadge.className = 'pill ' + meta.cls;
-    document.getElementById('mobProg').textContent = 'ความคืบหน้า ' + done + '/' + total;
 
     document.getElementById('sbTierLbl').textContent = meta.label;
     document.getElementById('sbProgText').textContent = done + '/' + total;
@@ -1777,8 +1831,8 @@
     const activePanel = document.querySelector('.tier-panel.active');
     if (!activePanel) return;
     const firstOpen = activePanel.querySelector('.ac-chk:not(:checked)');
-    const target = firstOpen ? firstOpen.closest('.ac') : activePanel;
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const target = firstOpen && activePanel.querySelector('.ac-chk') !== firstOpen ? firstOpen.closest('.ac') : activePanel;
+    if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
   function copyTxt(btn, txt) {
@@ -1813,7 +1867,12 @@
     ch.closest('.ac').classList.toggle('done', ch.checked);
     ch.addEventListener('change', () => {
       state.checks[id] = ch.checked;
-      ch.closest('.ac').classList.toggle('done', ch.checked);
+      // Shared steps appear in more than one cumulative plan.
+      document.querySelectorAll('.ac-chk').forEach(peer => {
+        if (peer.dataset.id !== id) return;
+        peer.checked = ch.checked;
+        peer.closest('.ac').classList.toggle('done', ch.checked);
+      });
       saveState();
       updateProgress();
     });
@@ -1831,6 +1890,93 @@
   }, { rootMargin: '-20% 0px -65% 0px' });
   document.querySelectorAll('main .sec').forEach(s => obs.observe(s));
 
+
+  // Keep the visible plan names, checklist and saved progress in sync.
+  const one = selector => document.querySelector(selector);
+  const reader = document.createElement('div');
+  reader.className = 'reader';
+  reader.innerHTML = `
+    <a href="../">← เลือกบิลด์อื่น</a>
+    <h1></h1><small></small>
+    <nav class="routes" aria-label="ทางลัด"></nav>
+    <div class="next">
+      <label for="plan">เลือกแผนที่กำลังทำ</label>
+      <select id="plan"></select>
+      <div aria-live="polite"><div class="status"><span></span><span></span></div>
+      <strong></strong></div>
+      <button type="button"></button><a class="plan-link" href="#s03">เทียบแผน</a>
+    </div>`;
+  one('main').prepend(reader);
+  one('.reader h1').textContent = one('.sb-title').textContent;
+  one('.reader small').textContent = one('.sb-sub').textContent;
+  const oldTitle = one('#s01 h1');
+  if (oldTitle) {
+    const heading = document.createElement('h2');
+    heading.append(...oldTitle.childNodes);
+    oldTitle.replaceWith(heading);
+  }
+  const labels = ['ภาพรวม','เช็กตัวละคร','เทียบแผน','เช็กลิสต์','วิธีเล่น','สกิลและซัพพอร์ต','Passive Tree','อุปกรณ์','แก้ปัญหา','ข้อมูล PoB'];
+  document.querySelectorAll('.nav-a').forEach(link => {
+    const n = link.dataset.sec.slice(1);
+    if (labels[+n-1]) link.textContent = n + '  ' + labels[+n-1];
+  });
+  for (const n of [4,5,6,7,8,9]) {
+    const id = '#s0' + n;
+    if (!one(id)) continue;
+    const link = document.createElement('a');
+    link.href = id;
+    link.textContent = labels[n-1];
+    one('.routes').append(link);
+  }
+  const plan = one('#plan');
+  for (const [key, meta] of Object.entries(TIER_META)) {
+    const tabs = [...document.querySelectorAll('.t-tab[data-tier="'+key+'"]')];
+    if (!one('.tier-panel[data-tier="'+key+'"]')) continue;
+    if (tabs.length) meta.label = tabs[0].textContent.trim();
+    tabs.forEach(tab => tab.textContent = meta.label);
+    plan.add(new Option(meta.label,key));
+  }
+  plan.onchange = () => selectTier(plan.value,false);
+  one('.reader button').onclick = resumeNext;
+  function refreshReader(panel, done, total) {
+    plan.value = state.tier;
+    document.querySelectorAll('.t-tab').forEach(tab =>
+      tab.setAttribute('aria-pressed', String(tab.dataset.tier === state.tier)));
+    const next = panel.querySelector('.ac-chk:not(:checked)');
+    one('.status span').textContent = next ? 'ขั้นต่อไป' : total ? 'ทำครบแผนนี้แล้ว' : 'รายละเอียดแผน';
+    one('.status span:last-child').textContent = 'เสร็จแล้ว ' + done + ' / ' + total;
+    one('.reader strong').textContent = next ? next.getAttribute('aria-label') : '';
+    one('.reader button').textContent = next ? 'ไปยังขั้นตอนนี้ ↓' : 'ทบทวนแผน ↓';
+    one('#mobProg').textContent = done + ' / ' + total + ' ขั้น';
+  }
+  document.querySelectorAll('.ac-chk').forEach(box => {
+    const title = box.closest('.ac').querySelector('h3')?.cloneNode(true);
+    title?.querySelector('.ac-num')?.remove();
+    box.setAttribute('aria-label',title?.textContent.trim() || 'ดูขั้นตอนที่ยังไม่ได้ทำ');
+  });
+  document.querySelectorAll('main table').forEach(table => {
+    if (table.parentElement.matches('.table-wrap,.table-scroll')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    table.before(wrap);
+    wrap.append(table);
+  });
+  const drawer = one('#mobDrawer');
+  const menu = one('.mob-toggle');
+  menu.setAttribute('aria-controls',drawer.id);
+  function closeMenu() {
+    drawer.classList.remove('open');
+    menu.setAttribute('aria-expanded','false');
+  }
+  closeMenu();
+  menu.onclick = () => {
+    drawer.style.setProperty('--bar',one('.mob-bar').offsetHeight+'px');
+    menu.setAttribute('aria-expanded',String(drawer.classList.toggle('open')));
+  };
+  drawer.addEventListener('click',closeMenu);
+  document.addEventListener('click',e => { if (!menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown',e => { if (e.key === 'Escape') closeMenu(); });
+  if (plan.options.length && ![...plan.options].some(o => o.value === state.tier)) state.tier = plan.value;
   selectTier(state.tier, false);
 </script>
 </body>
