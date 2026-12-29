@@ -8,154 +8,110 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0b0e14; --card: #151b28; --card2: #0e131d; --border: #252e42;
-    --white: #f8fafc; --text: #e2e8f0; --muted: #94a3b8;
-    --green: #34d399; --yellow: #fbbf24; --purple: #c084fc; --cyan: #22d3ee; --blue: #60a5fa;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
-    background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.72;
-    min-height: 100vh; display: flex; flex-direction: column;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px; width: 100%; }
-  h1 { margin: 0 0 8px; font-size: 32px; color: var(--white); line-height: 1.25; }
-  .sub { color: var(--muted); font-size: 16px; margin: 0 0 28px; max-width: 740px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
-    display: flex; flex-direction: column; gap: 14px;
-  }
-  .card h2 { margin: 0; font-size: 22px; color: var(--white); }
-  .card p { margin: 0; color: var(--text); max-width: 720px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
-  .t-c { background: rgba(52,211,153,.18); color: var(--green); }
-  .t-m { background: rgba(251,191,36,.18); color: var(--yellow); }
-  .t-h { background: rgba(192,132,252,.20); color: var(--purple); }
-  .t-b { background: rgba(34,211,238,.20); color: var(--cyan); }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-  .btn {
-    display: inline-block; background: rgba(96,165,250,.16); color: var(--blue);
-    border: 1px solid rgba(96,165,250,.45); text-decoration: none; font-weight: 700;
-    padding: 10px 18px; border-radius: 10px; font-size: 15.5px;
-  }
-  .btn:hover { background: rgba(96,165,250,.28); color: var(--white); }
-  .btn-sec {
-    display: inline-block; background: var(--card2); color: var(--text);
-    border: 1px solid var(--border); text-decoration: none; font-weight: 600;
-    padding: 10px 16px; border-radius: 10px; font-size: 15px;
-  }
-  .btn-sec:hover { border-color: var(--white); }
-  footer { margin-top: auto; padding: 20px; text-align: center; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); }
-  @media (max-width: 768px) {
-    body { font-size: 16px; }
-    h1 { font-size: 26px; }
-    .card h2 { font-size: 20px; }
-  }
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#0c1017;color:#edf3fb;font:17px/1.7 "IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif}
+main{max-width:1120px;margin:auto;padding:46px 28px}
+header,footer,.bar,.entry{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #303a48;padding-bottom:16px;letter-spacing:.1em;font:bold 14px Tahoma,sans-serif;color:#e8c18b}
+h1{margin:32px 0 16px;font-size:32px}
+h2{margin:0;font-size:20px;line-height:1.4}
+small,footer,.bar{font-size:14px;color:#abb9cc}
+input{width:min(530px,77%);border:1px solid #435268;padding:10px 14px;border-radius:8px;font:inherit;font-size:16px;background:#121b28;color:white}
+input::placeholder{color:#a6b4c8}
+.bar{margin-bottom:20px}
+article{position:relative;background:#141c28;border:1px solid #2c394b;border-radius:12px;margin-bottom:12px;display:grid;grid-template-columns:1.1fr 1.45fr .78fr;align-items:center;gap:20px;padding:20px 24px}
+article[hidden]{display:none}
+article:hover,article:focus-within{border-color:#7ca3cd;background:#182334}
+a{color:#9acfff;text-decoration:none}
+a:hover{text-decoration:underline}
+h2 a{color:white}
+h2 a::after{content:"";position:absolute;inset:0}
+article small{display:block;margin-top:4px}
+.profile{position:relative;z-index:1;font-size:14px}
+.price{color:#ffd08a;font-weight:600}
+.open{font-weight:600;color:#9acfff;font-size:16px}
+.entry{justify-content:start;gap:9px;flex-wrap:wrap}
+footer{margin-top:28px;flex-wrap:wrap}
+@media(max-width:870px){
+article{grid-template-columns:1fr 1.2fr;gap:12px}
+aside{grid-column:1/-1;border-top:1px solid #2c394b;padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+aside small{display:inline}
+}
+@media(max-width:620px){
+main{padding:23px 16px}article{grid-template-columns:1fr;padding:16px}body{font-size:16px}h1{font-size:26px;margin-top:22px}header{font-size:12px}h2{font-size:19px}.bar{gap:6px}
+}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>PoE 2 Build Guides · Patch 1.0</h1>
-    <p class="sub">คู่มือการเล่นและปรับแต่งตัวละครสำหรับเปิดดูคู่หน้าจอเกม ตามมาตรฐาน <b>PoE 2 Build Guide Standard v1.0</b> (คำนวณจริงด้วย PoB2 v0.26.0 และลิงก์ซื้อ Instant Buyout)</p>
-
-    <div class="card" style="margin-bottom:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Chuckerrrr Lv.80 งบน้อย ≤ 1–2 Div/ชิ้น (30 ธ.ค. 2026)</span>
-      </div>
-      <h2>Eviscerate — Master at Arms (งบน้อย ≤ 1–2 Divine/ชิ้น) · Chuckerrrr</h2>
-      <p>คู่มือแก้ปัญหาเร่งด่วนสำหรับผู้เล่นใหม่สาย <b>Giant's Blood</b>: ทำไมถือ Off-hand ไม่ได้ (<b>Greatsword 273 Str</b> + <b>Passive Tree ลง Dex เกิน</b>) + ย้าย 9 แต้มใช้ Gold + ใส่รูนเกราะ ~1c → <b>1.41M–4.83M DPS</b> ในงบไม่เกิน 1–2 Div ต่อชิ้น!</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Free/Chaos (&lt;3c): 266K–313K (+75%–106%)</span>
-        <span class="pill t-m">🟡 Off-hand (≤1 Div): 1.41M–1.52M (+830%)</span>
-        <span class="pill t-h">🟣 เกราะ/ประดับ (≤1 Div/ชิ้น): 2.70M · MS 128%</span>
-        <span class="pill t-b">🔵 Karui + Lithe คู่: 4.83M (+3,077%) · MS 135%</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./chuckerrrr/">เปิดคู่มือ Chuckerrrr Lv.80 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/Mother_Chucker91-2679/conquerorsofwraeclast/character/Chuckerrrr" target="_blank" rel="noopener">ดูโปรไฟล์ Chuckerrrr บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Arlimyyy Lv.91 Witchtoad (29 ธ.ค. 2026)</span>
-      </div>
-      <h2>Doedre's Undoing (Dark Consequences) — Acolyte of Chayula (CI vs Non-CI · T16 Expedition)</h2>
-      <p>แก้ตัวใหม่ตรงตามสายกบจริงของเพื่อน (<b>Elemental Weakness + Doedre's Undoing</b>) · เทียบ <b>CI (7,677–8,015 ES · 7.35M DPS)</b> vs <b>Non-CI 1-Pt (8.16M · 85% Chaos)</b> vs <b>Non-CI Crit (15.34M DPS)</b> พร้อมทำ Item Rarity 114%–163% ด้วย Mageblood + ลิงก์ซื้อ Direct-Find ≤ 10 ชิ้นทุกชิ้น</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 ขั้น 1 (&lt;1 Div): 3.04M DPS · +67% IIR</span>
-        <span class="pill t-m">🟡 CI แนะนำ: 7.35M DPS · 8,015 ES · CI</span>
-        <span class="pill t-h">🟣 Non-CI 1-Pt: 8.16M · 85% Chaos Res</span>
-        <span class="pill t-b">🔵 Non-CI Crit: 15.34M · IIR 114%–163%</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./arlimyyy-toad/">เปิดคู่มือ Doedre's Undoing (CI vs Non-CI) →</a>
-        <a class="btn-sec" href="./arlimyyy/">ดูคู่มือ Poisonburst Arrow เดิม ↗</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener">ดูโปรไฟล์ Arlimyyy บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Cruzzxd Level 94 (26 ธ.ค. 2026)</span>
-      </div>
-      <h2>Ice Shot — Deadeye</h2>
-      <p>อัปเดตล่าสุดหลังเจ้าตัวอัป Lv 94 + เปลี่ยนเข็มขัด Fate Strap ปิด Res 75% แล้ว · เน้นปลด Fork ใส่ Penetration, แก้ Mana -142/วิ, แหวน Pure DPS และแผน 4 ระดับงบ</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (&lt;1.5 Div): 335K DPS (+190%)</span>
-        <span class="pill t-m">🟡 Medium (~20 Div): 399K DPS (+245%)</span>
-        <span class="pill t-h">🟣 High (~220 Div): 542K DPS (+369%)</span>
-        <span class="pill t-b">🔵 BiS (650–1,300+ Div): 1.09M–1.16M DPS</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./cruzzxd/">เปิดคู่มือ Cruzzxd Level 94 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/stampcruz-6684/conquerorsofwraeclast/character/Cruzzxd" target="_blank" rel="noopener">ดูโปรไฟล์บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Arlimyyy Level 90 (27 ธ.ค. 2026)</span>
-      </div>
-      <h2>Poisonburst Arrow — Acolyte of Chayula</h2>
-      <p>อัปเดตจากโปรไฟล์สด Lv.90 · แก้ Spirit −20, Mana −86.4/วิ, Strength แดง 17/20 และแผนอัปเกรด 50–100 Divine ด้วยลิงก์ Trade2 Instant Buyout</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (1–2 Div): 352K · ปลด Spirit &amp; Str</span>
-        <span class="pill t-m">🟡 Phase 1 (15–17 Div): 583K (+59%)</span>
-        <span class="pill t-h">🟣 Phase 2 (55–60 Div): 620K · Fork ฟรี!</span>
-        <span class="pill t-b">🔵 Stretch (75–85 Div): 699K–848K DPS</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./arlimyyy/">เปิดคู่มือ Arlimyyy Level 90 →</a>
-        <a class="btn-sec" href="https://github.com/polaminggkub-debug/poe2-build-guides/blob/main/BUILD_GUIDE_STANDARD.md" target="_blank" rel="noopener">อ่านมาตรฐาน Build Guide v1.0 ↗</a>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · zArlimyz Level 97 (28 ธ.ค. 2026)</span>
-      </div>
-      <h2>Eviscerate — Master at Arms</h2>
-      <p>อัปเดตหลังเจ้าตัวจัด Mageblood + Kalandra's Touch + Morior Invictus 4S ครบแล้ว · Anoint Bestial Rage + Pure Brutality (+22.5% ฟรี!), แก้จุดตาย Chaos Res 32% → 75% และเตือนเพดาน Prism of Belief Level 40</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (&lt;1 Div): 4.45M DPS (+22.5%)</span>
-        <span class="pill t-m">🟡 Medium: 4.87M (+33.9%) · Evis L21</span>
-        <span class="pill t-h">🟣 High: 4.57M · Chaos 75% / EHP 58K</span>
-        <span class="pill t-b">🔵 BiS: 4.90M–5.21M · Eff Lv.40 MAX</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./zarlimyz/">เปิดคู่มือ zArlimyz Level 97 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/zArlimyz" target="_blank" rel="noopener">ดูโปรไฟล์บน poe.ninja ↗</a>
-      </div>
-    </div>
+<main>
+<header><span>PATH OF EXILE 2</span><span>PATCH 1.0</span></header>
+<h1>เลือกบิลด์ที่จะแก้หรืออัปเกรด</h1>
+<div class="bar"><input type="search" aria-label="ค้นหาบิลด์" placeholder="ค้นหาสกิล ชื่อตัวละคร หรือปัญหา"><span role="status">5 คู่มือ</span></div>
+<article>
+  <div>
+    <h2><a href="./chuckerrrr/">Eviscerate</a></h2>
+    <small>Master at Arms</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/Mother_Chucker91-2679/conquerorsofwraeclast/character/Chuckerrrr" target="_blank" rel="noopener" aria-label="โปรไฟล์ Chuckerrrr บน poe.ninja">Chuckerrrr ↗</a><small>Lv.80 · 30 ธ.ค. 2026</small></div>
   </div>
-  <footer>PoE 2 Conquerors of Wraeclast (Patch 1.0) · Static GitHub Pages Build Hub</footer>
+  <div><b>ถือ Off-hand ไม่ได้</b><small>เช็ก Strength และย้ายแต้มก่อนซื้ออาวุธ</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 3 Chaos</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <div>
+    <h2><a href="./arlimyyy-toad/">Doedre’s Undoing</a></h2>
+    <small>Acolyte of Chayula</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener" aria-label="โปรไฟล์ Arlimyyy บน poe.ninja">Arlimyyy ↗</a><small>Lv.91 · 29 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>เลือก CI หรือ Non-CI</b><small>เทียบพลังป้องกัน ดาเมจ และ Item Rarity สำหรับ T16 Expedition</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <div>
+    <h2><a href="./zarlimyz/">Eviscerate</a></h2>
+    <small>Master at Arms</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/zArlimyz" target="_blank" rel="noopener" aria-label="โปรไฟล์ zArlimyz บน poe.ninja">zArlimyz ↗</a><small>Lv.97 · 28 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>เพิ่ม Chaos Res จาก 32% เป็น 75%</b><small>ปรับ Anoint และเช็กเพดานเลเวลสกิลเมื่อมี Mageblood แล้ว</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <div>
+    <h2><a href="./cruzzxd/">Ice Shot</a></h2>
+    <small>Deadeye</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/stampcruz-6684/conquerorsofwraeclast/character/Cruzzxd" target="_blank" rel="noopener" aria-label="โปรไฟล์ Cruzzxd บน poe.ninja">Cruzzxd ↗</a><small>Lv.94 · 26 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>ยิงแล้ว Mana หมดเร็ว</b><small>แก้ Mana ที่ขาด 142 ต่อวินาที แล้วเปลี่ยนซัพพอร์ตแทน Fork</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1.5 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <div>
+    <h2><a href="./arlimyyy/">Poisonburst Arrow</a></h2>
+    <small>Acolyte of Chayula</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener" aria-label="โปรไฟล์ Arlimyyy บน poe.ninja">Arlimyyy ↗</a><small>Lv.90 · 27 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>Spirit ขาด 20 และ Mana ฟื้นไม่ทัน</b><small>จัดบัฟใหม่ เช็ก Strength แล้ววางแผนเปลี่ยนแหวน</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">1–2 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<p hidden>ไม่พบคู่มือ ลองค้นด้วยชื่อสกิลหรือชื่อตัวละคร</p>
+<footer><span>Conquerors of Wraeclast · ราคาอ้างอิงวันที่ทำไกด์</span><a href="https://github.com/polaminggkub-debug/poe2-build-guides/blob/main/BUILD_GUIDE_STANDARD.md">มาตรฐานการเขียนคู่มือ ↗</a></footer>
+</main>
+<script>
+const search = document.querySelector('input');
+const rows = [...document.querySelectorAll('article')];
+function filter() {
+  const words = search.value.trim().toLowerCase().replaceAll("'",'’').split(/\s+/);
+  let count = 0;
+  for (const row of rows) {
+    const text = row.textContent.toLowerCase();
+    row.hidden = !words.every(word => text.includes(word));
+    if (!row.hidden) count++;
+  }
+  document.querySelector('[role=status]').textContent = count + ' คู่มือ';
+  document.querySelector('p').hidden = count > 0;
+}
+search.addEventListener('input',filter);
+window.addEventListener('pageshow',filter);
+</script>
 </body>
 </html>
