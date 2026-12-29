@@ -1,5 +1,12 @@
-# PoE 2 Build Guides (Patch 1.0 · Conquerors of Wraeclast)
+# PoE 2 Build Guides · Patch 1.0
 
-Static single-file HTML build & Mana optimization guides verified with **Path of Building Community (PoE2) v0.26.0** and live **poe.ninja** data.
+[เปิดหน้ารวมบิลด์](https://polaminggkub-debug.github.io/poe2-build-guides/) · [มาตรฐานการเขียน](BUILD_GUIDE_STANDARD.md)
 
-- **[Arlimyyy — Lv.86 Acolyte of Chayula (`Poisonburst Arrow` · Cheap / Med / High / 150 Div BiS)](https://polaminggkub-debug.github.io/poe2-build-guides/arlimyyy/)**
+## เพิ่มหรือแก้ไขบิลด์
+
+1. ใช้ [แม่แบบกลาง](template/guide_template.py) สร้างการ์ดด้วย `action_card` และ `equipment_card` แล้วส่งเนื้อหาเข้า `render_page` เพื่อเขียนไฟล์ `<build>/index.html` แบบฝังรูปในตัว
+2. ตั้งชื่อขั้นให้สั้น ใส่รูปเจมหรือไอเทมคู่ชื่อ แยกถอดออกกับใส่เพิ่ม และวางคำเตือนก่อนขั้นที่เกี่ยวข้อง เก็บตัวเลขละเอียดในส่วนขยาย
+3. ใช้รหัสแผนเดียวกันในปุ่มและเนื้อหา รักษา `storage_key` และรหัสขั้นเดิมเมื่อแก้บิลด์ ใช้รหัสซ้ำเฉพาะงานเดียวกันข้ามแผน
+4. เพิ่มหรืออัปเดตบัตรใน [หน้ารวม](index.html) พร้อมรูปสกิล ปัญหาหลัก งบแผนแรกและวันที่
+5. รัน `python template/check_guides.py` จากรากโปรเจกต์เพื่อตรวจรายชื่อบิลด์ โค้ดมุมมองทีละขั้น แผน รูป และลิงก์ Trade2 เมื่อเปลี่ยนแม่แบบให้สร้างหน้าที่เกี่ยวข้องใหม่ทั้งหมด
+6. เปิดด้วย `python -m http.server 8000 --bind 127.0.0.1` แล้วทดสอบที่ 360, 768 และ 1440 พิกเซล ลองสลับแผน ติ๊กแล้วโหลดใหม่ ขยายรูป และเปิดคู่มือเต็ม ตรวจข้อมูลในเกมกับ PoB ตามข้อ 7 ของมาตรฐานแยกต่างหาก
