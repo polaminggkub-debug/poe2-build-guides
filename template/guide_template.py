@@ -876,6 +876,136 @@ def render_page(
     table {{ font-size: 14px; }}
     th, td {{ padding: 8px 10px; }}
   }}
+
+/* Guide reader */
+.main {{margin-inline:auto;overflow-wrap:anywhere}}
+.main :is(.pill,.iname,.t-tab,.btn,.btn-sec,code) {{white-space:normal;max-width:100%;overflow-wrap:anywhere}}
+.main :is(.ac-title-wrap,.ac-head,.ac-diff,.ac-kv,.diff-row,.iname, .iname span) {{min-width:0}}
+.main img {{max-width:100%}}
+.main p {{max-width:740px}}
+.main .sec {{border-top:1px solid var(--border);padding-top:24px;scroll-margin-top:85px}}
+.main .ac {{scroll-margin-top:92px}}
+.main .ac.done {{opacity:1}}
+.ac-chk {{flex:none}}
+.ac-chk:focus-visible,.main :focus-visible {{outline:3px solid #93c5fd;outline-offset:3px}}
+.reader {{padding:0 0 28px}}
+.reader a {{color:#a5d2ff;text-decoration:none}}
+.reader a:hover {{text-decoration:underline}}
+.reader small {{color:#b0bfd3;font-size:14px}}
+.reader h1 {{margin:14px 0 0;line-height:1.4}}
+.reader .routes {{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 22px;font-size:16px;font-weight:600}}
+.reader .next {{background:linear-gradient(105deg,#132840,#111e30);border:1px solid #305478;border-radius:14px;padding:18px 20px}}
+.reader label {{display:block;color:#b1c8df;font-size:14px;margin-bottom:5px}}
+.reader select {{background:#101924;color:white;font:inherit;font-size:16px;width:100%;border:1px solid #46617a;border-radius:7px;padding:9px}}
+.reader strong {{display:block;font-size:20px;line-height:1.55;color:white;margin:5px 0 16px}}
+.reader button {{background:#9cd4ff;color:#081724;font:inherit;font-weight:700;cursor:pointer;padding:9px 18px;border:0;border-radius:8px}}
+.reader button:hover {{background:#cdeaff}}
+.reader .status {{display:flex;justify-content:space-between;gap:8px;margin:16px 0 0;color:#afcce7;font-size:15px}}
+.reader .plan-link {{font-size:15px;margin-left:14px}}
+.sb-prog-top {{gap:6px}}
+#sbProgText {{flex:none}}
+.mob-drawer {{position:fixed;inset:var(--bar,70px) 0 auto;max-height:calc(100dvh - var(--bar,70px));overflow:auto;z-index:49}}
+.mob-left {{min-width:0;flex:1;display:grid;gap:0}}
+.mob-bar>div:last-child {{flex:none}}
+#mobTierBadge {{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:14px}}
+#mobProg {{font-size:14px}}
+.main .table-scroll {{overflow-x:auto;max-width:100%}}
+.main .tier-tabs {{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.main .t-tab {{text-align:left;line-height:1.5;min-height:46px;font-size:15px;white-space:normal}}
+.main .t-tab.active {{box-shadow:inset 4px 0 #93c5fd}}
+.main .ac-head {{align-items:flex-start}}
+.main .ac-chk {{width:24px;height:24px}}
+.main .ac {{border-radius:12px}}
+@media(max-width:700px){{
+  .main .tier-tabs {{grid-template-columns:1fr}}
+  .reader .next {{padding:14px}}
+  .reader strong {{font-size:18px}}
+  .mob-bar {{padding:8px;gap:4px}}
+  .mob-toggle,.mob-bar .btn-resume {{padding:8px;font-size:14px}}
+  .main :is(.ac,.eq,.box) {{padding:12px}}
+  .main .ac-diff {{grid-template-columns:1fr}}
+  .main .sec {{margin-bottom:28px}}
+}}
+@media(prefers-reduced-motion:reduce){{html {{scroll-behavior:auto!important}}}}
+
+/* Visual checklist */
+:root {{--ink:#f4ede2;--gold:#f1c78a}}
+body {{background:#0d1016}}
+.main {{max-width:1100px;padding-top:20px}}
+.reader {{padding-bottom:0}}
+.reader .hero {{display:flex;align-items:center;gap:16px;margin:14px 0}}
+.hero .ic20 {{width:80px;height:80px;border-radius:16px;background:radial-gradient(#44352e,#141720);border:1px solid #785936;padding:5px}}
+.hero h1 {{font-size:clamp(24px,3vw,32px);margin:0;color:var(--ink)}}
+.reader .routes {{margin:10px 0 16px;gap:5px 16px}}
+.routes a {{padding:5px 0;color:#b4c6dc;border-bottom:2px solid transparent}}
+.routes a.active {{color:var(--gold);border-color:var(--gold)}}
+.reader .view-switch {{float:right;background:none;color:#bcd7f6;padding:0;font-size:15px}}
+.reader .next {{display:none}}
+.doing .next {{display:flex;align-items:center;gap:14px;background:none;border:none;padding:0;flex-wrap:wrap}}
+.next #plan {{flex:1;min-width:0;background:#1b2330;font-weight:600}}
+.next label,.next .plan-link {{margin:0}}
+.next [aria-live],.next button {{display:none}}
+.steps {{display:none;scroll-margin-top:88px}}
+.doing .steps {{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}}
+.steps button,.step-controls button {{background:#19202b;color:#bdccdd;border:1px solid #344052;padding:6px 12px;font:600 16px/1.6 Tahoma;font-family:inherit;border-radius:8px;cursor:pointer;min-width:42px}}
+.steps button:hover,.step-controls button:hover {{background:#324055;color:white}}
+.steps button.checked {{color:#63e4b7}}
+.steps button[aria-current=true],.step-controls button:last-child {{background:var(--gold);color:#251b0d;border-color:var(--gold)}}
+.step-controls button:disabled {{background:#16372f;color:#88efca;border:1px solid #295346}}
+.step-controls {{display:none}}
+.doing .step-controls {{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}}
+.step-controls button:last-child {{margin-left:auto}}
+.doing #s04 {{padding:0;border:0}}
+.doing #s04 > :is(h2,.tier-tabs,p),.doing .tier-panel .panel-prog,.doing .ac:not(.chosen) {{display:none}}
+.doing .ac-list {{margin-top:0}}
+.main .ac {{background:#141a24;border:1px solid #344154;padding:20px}}
+.main .ac-head h3 {{font-size:21px;line-height:1.55}}
+.main .ac-head .ac-num {{display:none}}
+.main .ac-diff {{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}}
+.swap:only-child {{grid-column:1/-1}}
+.swap {{background:#0f151e;padding:12px;border-radius:12px;border:1px solid #303a46}}
+.swap-label {{font-weight:700;font-size:17px;padding:0 5px 8px}}
+.swap-rm .swap-label {{color:#ff9b99}}
+.swap-add .swap-label {{color:#65e2b7}}
+.swap .diff-row {{background:none;border:0;border-top:1px solid #283341;border-radius:0;padding:10px 4px;font-size:15px;color:#bac5d6}}
+.swap .iname {{display:flex;gap:12px;font-size:17px;line-height:1.5}}
+.swap img.ic20,.eq-head img.ic36 {{width:68px;height:68px;padding:3px;object-fit:contain;border-radius:9px;background:radial-gradient(#283041,#0a0c10);border:1px solid #475465;cursor:zoom-in}}
+.eq-head img.ic36 {{width:88px;height:100px}}
+.hero img {{cursor:zoom-in}}
+.main .eq-grid {{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));align-items:start;gap:14px}}
+.eq-card:has(.spec[open]) {{grid-column:1/-1}}
+.numbers,.spec {{border-top:1px solid #334151;margin-top:12px}}
+.numbers summary,.spec summary {{color:#a3cdfc;font-weight:600;cursor:pointer;padding:12px 0}}
+.main .box-warn {{font-size:16px;line-height:1.65}}
+.main .ac-visual {{max-width:100%}}
+#lightbox img {{min-width:min(200px,80vw)}}
+@media(max-width:700px){{
+.main .ac {{padding:12px}}
+.hero .ic20 {{width:58px;height:58px}}
+.reader .hero {{gap:10px}}
+.reader .routes {{font-size:15px;gap:3px 12px}}
+.doing .next {{gap:8px}}
+.next label {{display:none}}
+.main .ac-head h3 {{font-size:18px}}
+.main .ac-diff {{gap:7px}}
+.swap {{padding:7px}}
+.swap .iname {{flex-direction:column;align-items:flex-start;font-size:15px;gap:5px}}
+.swap .diff-row {{font-size:14px}}
+.swap img.ic20 {{width:56px;height:56px}}
+.eq-head img.ic36 {{width:66px;height:80px}}
+.step-controls button {{font-size:14px;padding:6px 8px}}
+}}
+
+.steps button {{display:flex;align-items:center;gap:7px;padding:4px 8px;justify-content:center}}
+.steps img {{width:34px;height:34px;object-fit:contain;background:#090d13;border-radius:5px}}
+.plan-summary summary {{font-size:15px;color:#adc7dd;cursor:pointer;padding:0 0 6px}}
+.doing .ac-list {{margin-top:5px}}
+.main .ac-where {{font-size:15px;margin-bottom:6px}}
+@media(max-width:700px){{.steps img {{width:28px;height:28px}}.steps button{{gap:4px;padding:3px 6px}}.reader .view-switch{{font-size:14px}}}}
+
+.main .box-warn summary {{color:#ffd493;cursor:pointer;font-weight:600}}
+.doing .ac:has(.ac-where) .ac-head {{margin-bottom:6px}}
+.main .ac-diff .swap .diff-row img {{cursor:zoom-in}}
 </style>
 </head>
 <body>
@@ -966,7 +1096,9 @@ def render_page(
 
 <script>
   const STORE_KEY = {json.dumps(storage_key)};
-  let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{{}}');
+  let state = {{}};
+  try {{ state = JSON.parse(localStorage.getItem(STORE_KEY)) || {{}}; }} catch {{}}
+  if (typeof state !== 'object' || Array.isArray(state)) state = {{}};
   if (!state.checks) state.checks = {{}};
   if (!state.tier) state.tier = 'cheap';
 
@@ -978,7 +1110,8 @@ def render_page(
   }};
 
   function saveState() {{
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    try {{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }}
+    catch {{ one('.reader label').textContent = 'เลือกแผน · บันทึกได้เฉพาะหน้านี้'; }}
   }}
 
   function selectTier(tier, shouldScroll) {{
@@ -994,6 +1127,7 @@ def render_page(
     }});
     updateProgress();
     if (shouldScroll) {{
+      if (section() !== 'full') {{ location.hash = 's04'; showSection(); return; }}
       const el = document.getElementById('s04');
       if (el) el.scrollIntoView({{ behavior: 'smooth' }});
     }}
@@ -1007,11 +1141,11 @@ def render_page(
     const total = chks.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
 
+    refreshReader(activePanel, done, total);
     const meta = TIER_META[state.tier] || TIER_META.cheap;
     const mobBadge = document.getElementById('mobTierBadge');
     mobBadge.textContent = meta.label;
     mobBadge.className = 'pill ' + meta.cls;
-    document.getElementById('mobProg').textContent = 'ความคืบหน้า ' + done + '/' + total;
 
     document.getElementById('sbTierLbl').textContent = meta.label;
     document.getElementById('sbProgText').textContent = done + '/' + total;
@@ -1025,8 +1159,8 @@ def render_page(
     const activePanel = document.querySelector('.tier-panel.active');
     if (!activePanel) return;
     const firstOpen = activePanel.querySelector('.ac-chk:not(:checked)');
-    const target = firstOpen ? firstOpen.closest('.ac') : activePanel;
-    if (target) target.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+    const target = firstOpen && activePanel.querySelector('.ac-chk') !== firstOpen ? firstOpen.closest('.ac') : activePanel;
+    if (target) target.scrollIntoView({{ behavior: 'auto', block: 'start' }});
   }}
 
   function copyTxt(btn, txt) {{
@@ -1061,7 +1195,12 @@ def render_page(
     ch.closest('.ac').classList.toggle('done', ch.checked);
     ch.addEventListener('change', () => {{
       state.checks[id] = ch.checked;
-      ch.closest('.ac').classList.toggle('done', ch.checked);
+      // Shared steps appear in more than one cumulative plan.
+      document.querySelectorAll('.ac-chk').forEach(peer => {{
+        if (peer.dataset.id !== id) return;
+        peer.checked = ch.checked;
+        peer.closest('.ac').classList.toggle('done', ch.checked);
+      }});
       saveState();
       updateProgress();
     }});
@@ -1071,7 +1210,7 @@ def render_page(
   const navLinks = document.querySelectorAll('.sidebar .nav-a');
   const obs = new IntersectionObserver(entries => {{
     entries.forEach(en => {{
-      if (en.isIntersecting) {{
+      if (en.isIntersecting && !document.body.classList.contains('focused')) {{
         const id = en.target.id;
         navLinks.forEach(a => a.classList.toggle('active', a.dataset.sec === id));
       }}
@@ -1079,6 +1218,267 @@ def render_page(
   }}, {{ rootMargin: '-20% 0px -65% 0px' }});
   document.querySelectorAll('main .sec').forEach(s => obs.observe(s));
 
+
+  // Keep the visible plan names, checklist and saved progress in sync.
+  const one = selector => document.querySelector(selector);
+  const reader = document.createElement('div');
+  reader.className = 'reader';
+  reader.innerHTML = `
+    <a href="../">← เลือกบิลด์อื่น</a>
+    <h1></h1><small></small>
+    <nav class="routes" aria-label="ทางลัด"></nav>
+    <div class="next">
+      <label for="plan">เลือกแผนที่กำลังทำ</label>
+      <select id="plan"></select>
+      <div aria-live="polite"><div class="status"><span></span><span></span></div>
+      <strong></strong></div>
+      <button type="button"></button><a class="plan-link" href="#s03">เทียบแผน</a>
+    </div>`;
+  one('main').prepend(reader);
+  one('.reader h1').textContent = one('.sb-title').textContent;
+  one('.reader small').textContent = one('.sb-sub').textContent;
+  const oldTitle = one('#s01 h1');
+  if (oldTitle) {{
+    const heading = document.createElement('h2');
+    heading.append(...oldTitle.childNodes);
+    oldTitle.replaceWith(heading);
+  }}
+  const labels = ['ภาพรวม','เช็กตัวละคร','เทียบแผน','เช็กลิสต์','วิธีเล่น','สกิลและซัพพอร์ต','Passive Tree','อุปกรณ์','แก้ปัญหา','ข้อมูล PoB'];
+  document.querySelectorAll('.nav-a').forEach(link => {{
+    const n = link.dataset.sec.slice(1);
+    if (labels[+n-1]) link.textContent = n + '  ' + labels[+n-1];
+  }});
+  for (const n of [4,5,6,7,8,9]) {{
+    const id = '#s0' + n;
+    if (!one(id)) continue;
+    const link = document.createElement('a');
+    link.href = id;
+    link.textContent = labels[n-1];
+    one('.routes').append(link);
+  }}
+  const plan = one('#plan');
+  for (const [key, meta] of Object.entries(TIER_META)) {{
+    const tabs = [...document.querySelectorAll('.t-tab[data-tier="'+key+'"]')];
+    if (!one('.tier-panel[data-tier="'+key+'"]')) continue;
+    if (tabs.length) meta.label = tabs[0].textContent.trim();
+    tabs.forEach(tab => tab.textContent = meta.label);
+    plan.add(new Option(meta.label,key));
+  }}
+  plan.onchange = () => selectTier(plan.value,false);
+  one('.reader .next button').onclick = resumeNext;
+  function refreshReader(panel, done, total) {{
+    drawSteps(panel);
+    plan.value = state.tier;
+    document.querySelectorAll('.t-tab').forEach(tab =>
+      tab.setAttribute('aria-pressed', String(tab.dataset.tier === state.tier)));
+    const next = panel.querySelector('.ac-chk:not(:checked)');
+    one('.status span').textContent = next ? 'ขั้นต่อไป' : total ? 'ทำครบแผนนี้แล้ว' : 'รายละเอียดแผน';
+    one('.status span:last-child').textContent = 'เสร็จแล้ว ' + done + ' / ' + total;
+    one('.reader strong').textContent = next ? next.getAttribute('aria-label') : '';
+    one('.reader .next button').textContent = next ? 'ไปยังขั้นตอนนี้ ↓' : 'ทบทวนแผน ↓';
+    one('#mobProg').textContent = done + ' / ' + total + ' ขั้น';
+  }}
+  document.querySelectorAll('.ac-chk').forEach(box => {{
+    const title = box.closest('.ac').querySelector('h3')?.cloneNode(true);
+    title?.querySelector('.ac-num')?.remove();
+    box.setAttribute('aria-label',title?.textContent.trim() || 'ดูขั้นตอนที่ยังไม่ได้ทำ');
+  }});
+  document.querySelectorAll('main table').forEach(table => {{
+    if (table.parentElement.matches('.table-wrap,.table-scroll')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    table.before(wrap);
+    wrap.append(table);
+  }});
+  const drawer = one('#mobDrawer');
+  const menu = one('.mob-toggle');
+  menu.setAttribute('aria-controls',drawer.id);
+  function closeMenu() {{
+    drawer.classList.remove('open');
+    menu.setAttribute('aria-expanded','false');
+  }}
+  closeMenu();
+  menu.onclick = () => {{
+    drawer.style.setProperty('--bar',one('.mob-bar').offsetHeight+'px');
+    menu.setAttribute('aria-expanded',String(drawer.classList.toggle('open')));
+  }};
+  drawer.addEventListener('click',closeMenu);
+  document.addEventListener('click',e => {{ if (!menu.contains(e.target)) closeMenu(); }});
+  document.addEventListener('keydown',e => {{ if (e.key === 'Escape') closeMenu(); }});
+  if (plan.options.length && ![...plan.options].some(o => o.value === state.tier)) state.tier = plan.value;
+
+  // One section at a time. Keep the actual checklist nodes (and saved IDs).
+  const all = (q, root=document) => Array.from(root.querySelectorAll(q));
+  const titleIcon = all('#s01 img.ic20').find(img=>one('.sb-title').textContent.includes(img.alt)) || one('#s01 img.ic20') || one('#s06 img.ic20');
+  const hero = document.createElement('div');
+  hero.className = 'hero';
+  const identity = document.createElement('div');
+  identity.append(one('.reader h1'),one('.reader small'));
+  if (titleIcon) {{
+    const portrait = titleIcon.cloneNode();
+    portrait.loading = 'eager';
+    hero.append(portrait);
+  }}
+  hero.append(identity);
+  one('.routes').before(hero);
+  const strip = document.createElement('div');
+  strip.className = 'steps';
+  strip.setAttribute('aria-label','เลือกขั้นตอน');
+  one('.next').after(strip);
+  const switcher = document.createElement('button');
+  switcher.className = 'view-switch';
+  switcher.textContent = 'อ่านคู่มือเต็ม';
+  one('.reader a').after(switcher);
+
+  // Keep warnings ahead of all changes. Group removals and additions visually.
+  for (const card of all('.ac')) {{
+    const title = card.querySelector('h3');
+    if (title?.textContent.includes('เปลี่ยน Support Gem ของ Ice Shot (ถอด Fork')) {{
+      title.textContent = 'เปลี่ยนซัพพอร์ต Ice Shot ช่อง 5 และ 6';
+      const warning = card.querySelector('.box-warn');
+      if (warning?.textContent.includes('Elemental Focus')) {{
+        const why = document.createElement('details');
+        why.innerHTML = '<summary>ห้ามใส่ Elemental Focus เพราะ Ice Shot จะทำให้ศัตรูติด Chill หรือ Freeze ไม่ได้</summary>';
+        why.append(...warning.childNodes);
+        warning.append(why);
+      }}
+    }}
+    const diff = card.querySelector('.ac-diff');
+    if (!diff) continue;
+    for (const warning of all(':scope > .box-warn',card)) diff.before(warning);
+    for (const [kind,name] of [['rm','ถอดออก'],['add','ใส่เพิ่ม']]) {{
+      const rows = all('.diff-'+kind,diff);
+      if (!rows.length) continue;
+      const group = document.createElement('div');
+      group.className = 'swap swap-'+kind;
+      const heading = document.createElement('div');
+      heading.className = 'swap-label';
+      heading.textContent = (kind==='rm' ? '−  ' : '+  ') + name;
+      group.append(heading);
+      for (const row of rows) {{
+        row.querySelector(':scope > .c-bad:first-child,:scope > .c-good:first-child')?.remove();
+        group.append(row);
+      }}
+      diff.append(group);
+    }}
+    const metrics = card.querySelector(':scope > .delta-grid');
+    if (metrics) {{
+      const fold = document.createElement('details');
+      fold.className = 'numbers';
+      const summary = document.createElement('summary');
+      summary.textContent = 'ดูผลต่อ DPS · Mana · EHP · Stat';
+      metrics.before(fold);
+      fold.append(summary,metrics);
+    }}
+  }}
+  for (const item of all('.eq-card')) {{
+    const head = item.querySelector('.eq-head');
+    if (!head) continue;
+    const fold = document.createElement('details');
+    fold.className = 'spec';
+    const summary = document.createElement('summary');
+    summary.textContent = 'ดูสเปก ผลต่าง และลิงก์ซื้อ';
+    fold.append(summary);
+    for (const child of [...item.children]) if (child !== head) fold.append(child);
+    item.append(fold);
+  }}
+  for (const img of all('.diff-row img,.eq-head img,.hero img,.tree-diagram')) {{
+    if (!img.alt) continue;
+    img.tabIndex = 0;
+    img.setAttribute('role','button');
+    img.setAttribute('aria-label','ขยายรูป '+img.alt);
+    img.onclick = () => openZoom(img.src,img.alt);
+    img.onkeydown = event => {{
+      if (['Enter',' '].includes(event.key)) {{ event.preventDefault(); img.click(); }}
+    }};
+  }}
+  for (const intro of all('.tier-panel > .box-info,.tier-panel > .panel-head')) {{
+    if (intro.querySelector('.ac,.box-warn,.c-warn,.t-tab') || /ห้าม|ระวัง|ก่อนทำ/.test(intro.textContent)) continue;
+    const fold = document.createElement('details');
+    fold.className = 'plan-summary';
+    fold.innerHTML = '<summary>เป้าหมายและตัวเลขของแผน</summary>';
+    intro.before(fold);
+    fold.append(intro);
+  }}
+  let currentCard;
+  const section = () => location.hash === '#full' ? 'full' :
+    (document.getElementById(location.hash.slice(1))?.closest('.sec')?.id || 's04');
+  function focusCard(card, scroll=false) {{
+    if (!card) return;
+    currentCard?.classList.remove('chosen');
+    currentCard = card;
+    card.classList.add('chosen');
+    for (const [i,button] of [...strip.children].entries()) {{
+      button.setAttribute('aria-current',String(all('.tier-panel.active .ac')[i] === card));
+    }}
+    if (scroll) strip.scrollIntoView({{block:'start'}});
+  }}
+  function drawSteps(panel) {{
+    const cards = all('.ac',panel);
+    strip.replaceChildren();
+    cards.forEach((card,i) => {{
+      const box = card.querySelector('.ac-chk');
+      const button = document.createElement('button');
+      button.textContent = (box.checked ? '✓ ' : '') + (i+1);
+      button.className = box.checked ? 'checked' : '';
+      const icon = card.querySelector('.diff-add img') || card.querySelector('.ac-where img');
+      if (icon) {{
+        const img = document.createElement('img');
+        img.src = icon.src;
+        img.alt = icon.alt;
+        button.append(img);
+      }}
+      button.title = box.getAttribute('aria-label');
+      button.setAttribute('aria-label','ขั้น '+(i+1)+' '+button.title);
+      button.onclick = () => focusCard(card,true);
+      strip.append(button);
+      if (!card.querySelector('.step-controls')) {{
+        const actions = document.createElement('div');
+        actions.className = 'step-controls';
+        const make = (name,click) => {{
+          const b = document.createElement('button');
+          b.textContent = name;
+          b.onclick = click;
+          actions.append(b);
+        }};
+        if (i) make('← ก่อนหน้า',()=>focusCard(cards[i-1],true));
+        if (cards[i+1]) make('ถัดไป →',()=>focusCard(cards[i+1],true));
+        make('ทำแล้ว ✓',()=>{{
+          if (!box.checked) box.click();
+          const pending = cards.find(c=>!c.querySelector('.ac-chk').checked);
+          if (pending) focusCard(pending,true);
+        }});
+        card.append(actions);
+      }}
+      const doneButton = card.querySelector('.step-controls button:last-child');
+      doneButton.disabled = box.checked;
+      doneButton.textContent = box.checked ? 'เสร็จแล้ว ✓' : 'ทำแล้ว ✓';
+    }});
+    focusCard(cards.includes(currentCard) ? currentCard :
+      cards.find(c=>!c.querySelector('.ac-chk').checked) || cards[0]);
+  }}
+  function showSection() {{
+    const id = section();
+    document.body.classList.toggle('focused',id !== 'full');
+    document.body.classList.toggle('doing',id === 's04');
+    switcher.textContent = id === 'full' ? 'กลับไปทีละขั้น' : 'อ่านคู่มือเต็ม';
+    for (const sec of all('main .sec')) sec.hidden = id !== 'full' && sec.id !== id;
+    for (const a of all('.routes a,.nav-a')) a.classList.toggle('active',a.hash === '#'+id);
+    window.scrollTo({{top:0,behavior:'instant'}});
+  }}
+  switcher.onclick = () => location.hash = section() === 'full' ? 's04' : 'full';
+  window.addEventListener('hashchange',showSection);
+  document.addEventListener('click',event=>{{
+    const a = event.target.closest('a[href^="#s"]');
+    if (a && a.hash === location.hash) {{ event.preventDefault(); showSection(); }}
+  }});
+  for (const b of all('.btn-resume,.reader .next button')) b.onclick = () => {{
+    const panel = one('.tier-panel.active');
+    focusCard(panel?.querySelector('.ac-chk:not(:checked)')?.closest('.ac') || panel?.querySelector('.ac'));
+    location.hash = 's04';
+    showSection();
+  }};
+  showSection();
   selectTier(state.tier, false);
 </script>
 </body>

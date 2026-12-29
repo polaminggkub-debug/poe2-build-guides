@@ -8,154 +8,120 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0b0e14; --card: #151b28; --card2: #0e131d; --border: #252e42;
-    --white: #f8fafc; --text: #e2e8f0; --muted: #94a3b8;
-    --green: #34d399; --yellow: #fbbf24; --purple: #c084fc; --cyan: #22d3ee; --blue: #60a5fa;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
-    background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.72;
-    min-height: 100vh; display: flex; flex-direction: column;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px; width: 100%; }
-  h1 { margin: 0 0 8px; font-size: 32px; color: var(--white); line-height: 1.25; }
-  .sub { color: var(--muted); font-size: 16px; margin: 0 0 28px; max-width: 740px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
-    display: flex; flex-direction: column; gap: 14px;
-  }
-  .card h2 { margin: 0; font-size: 22px; color: var(--white); }
-  .card p { margin: 0; color: var(--text); max-width: 720px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
-  .t-c { background: rgba(52,211,153,.18); color: var(--green); }
-  .t-m { background: rgba(251,191,36,.18); color: var(--yellow); }
-  .t-h { background: rgba(192,132,252,.20); color: var(--purple); }
-  .t-b { background: rgba(34,211,238,.20); color: var(--cyan); }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-  .btn {
-    display: inline-block; background: rgba(96,165,250,.16); color: var(--blue);
-    border: 1px solid rgba(96,165,250,.45); text-decoration: none; font-weight: 700;
-    padding: 10px 18px; border-radius: 10px; font-size: 15.5px;
-  }
-  .btn:hover { background: rgba(96,165,250,.28); color: var(--white); }
-  .btn-sec {
-    display: inline-block; background: var(--card2); color: var(--text);
-    border: 1px solid var(--border); text-decoration: none; font-weight: 600;
-    padding: 10px 16px; border-radius: 10px; font-size: 15px;
-  }
-  .btn-sec:hover { border-color: var(--white); }
-  footer { margin-top: auto; padding: 20px; text-align: center; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); }
-  @media (max-width: 768px) {
-    body { font-size: 16px; }
-    h1 { font-size: 26px; }
-    .card h2 { font-size: 20px; }
-  }
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#0c1017;color:#edf3fb;font:17px/1.7 "IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif}
+main{max-width:1120px;margin:auto;padding:46px 28px}
+header,footer,.bar,.entry{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #303a48;padding-bottom:16px;letter-spacing:.1em;font:bold 14px Tahoma,sans-serif;color:#e8c18b}
+h1{margin:32px 0 16px;font-size:32px}
+h2{margin:0;font-size:20px;line-height:1.4}
+small,footer,.bar{font-size:14px;color:#abb9cc}
+input{width:min(530px,77%);border:1px solid #435268;padding:10px 14px;border-radius:8px;font:inherit;font-size:16px;background:#121b28;color:white}
+input::placeholder{color:#a6b4c8}
+.bar{margin-bottom:20px}
+article{position:relative;background:#141c28;border:1px solid #2c394b;border-radius:12px;margin-bottom:12px;display:grid;grid-template-columns:1.1fr 1.45fr .78fr;align-items:center;gap:20px;padding:20px 24px}
+article[hidden]{display:none}
+article:hover,article:focus-within{border-color:#7ca3cd;background:#182334}
+a{color:#9acfff;text-decoration:none}
+a:hover{text-decoration:underline}
+h2 a{color:white}
+h2 a::after{content:"";position:absolute;inset:0}
+article small{display:block;margin-top:4px}
+.profile{position:relative;z-index:1;font-size:14px}
+.price{color:#ffd08a;font-weight:600}
+.open{font-weight:600;color:#9acfff;font-size:16px}
+.entry{justify-content:start;gap:9px;flex-wrap:wrap}
+footer{margin-top:28px;flex-wrap:wrap}
+@media(max-width:870px){
+article{grid-template-columns:1fr 1.2fr;gap:12px}
+aside{grid-column:1/-1;border-top:1px solid #2c394b;padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+aside small{display:inline}
+}
+@media(max-width:620px){
+main{padding:23px 16px}article{grid-template-columns:1fr;padding:16px}body{font-size:16px}h1{font-size:26px;margin-top:22px}header{font-size:12px}h2{font-size:19px}.bar{gap:6px}
+}
+
+article{grid-template-columns:82px 1.08fr 1.35fr .75fr;background:linear-gradient(105deg,#1b2330,#111823);border-color:#333f50}
+article img{width:82px;height:82px;object-fit:contain;background:radial-gradient(#3e3428,#0b0f15);border:1px solid #735e41;border-radius:15px;padding:4px}
+@media(max-width:870px){article{grid-template-columns:72px 1fr 1fr}article img{width:72px;height:72px}}
+@media(max-width:620px){article{grid-template-columns:68px 1fr}article img{width:68px;height:68px}article>div:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>PoE 2 Build Guides · Patch 1.0</h1>
-    <p class="sub">คู่มือการเล่นและปรับแต่งตัวละครสำหรับเปิดดูคู่หน้าจอเกม ตามมาตรฐาน <b>PoE 2 Build Guide Standard v1.0</b> (คำนวณจริงด้วย PoB2 v0.26.0 และลิงก์ซื้อ Instant Buyout)</p>
-
-    <div class="card" style="margin-bottom:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Chuckerrrr Lv.80 งบน้อย ≤ 1–2 Div/ชิ้น (30 ธ.ค. 2026)</span>
-      </div>
-      <h2>Eviscerate — Master at Arms (งบน้อย ≤ 1–2 Divine/ชิ้น) · Chuckerrrr</h2>
-      <p>คู่มือแก้ปัญหาเร่งด่วนสำหรับผู้เล่นใหม่สาย <b>Giant's Blood</b>: ทำไมถือ Off-hand ไม่ได้ (<b>Greatsword 273 Str</b> + <b>Passive Tree ลง Dex เกิน</b>) + ย้าย 9 แต้มใช้ Gold + ใส่รูนเกราะ ~1c → <b>1.41M–4.83M DPS</b> ในงบไม่เกิน 1–2 Div ต่อชิ้น!</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Free/Chaos (&lt;3c): 266K–313K (+75%–106%)</span>
-        <span class="pill t-m">🟡 Off-hand (≤1 Div): 1.41M–1.52M (+830%)</span>
-        <span class="pill t-h">🟣 เกราะ/ประดับ (≤1 Div/ชิ้น): 2.70M · MS 128%</span>
-        <span class="pill t-b">🔵 Karui + Lithe คู่: 4.83M (+3,077%) · MS 135%</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./chuckerrrr/">เปิดคู่มือ Chuckerrrr Lv.80 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/Mother_Chucker91-2679/conquerorsofwraeclast/character/Chuckerrrr" target="_blank" rel="noopener">ดูโปรไฟล์ Chuckerrrr บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Arlimyyy Lv.91 Witchtoad (29 ธ.ค. 2026)</span>
-      </div>
-      <h2>Doedre's Undoing (Dark Consequences) — Acolyte of Chayula (CI vs Non-CI · T16 Expedition)</h2>
-      <p>แก้ตัวใหม่ตรงตามสายกบจริงของเพื่อน (<b>Elemental Weakness + Doedre's Undoing</b>) · เทียบ <b>CI (7,677–8,015 ES · 7.35M DPS)</b> vs <b>Non-CI 1-Pt (8.16M · 85% Chaos)</b> vs <b>Non-CI Crit (15.34M DPS)</b> พร้อมทำ Item Rarity 114%–163% ด้วย Mageblood + ลิงก์ซื้อ Direct-Find ≤ 10 ชิ้นทุกชิ้น</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 ขั้น 1 (&lt;1 Div): 3.04M DPS · +67% IIR</span>
-        <span class="pill t-m">🟡 CI แนะนำ: 7.35M DPS · 8,015 ES · CI</span>
-        <span class="pill t-h">🟣 Non-CI 1-Pt: 8.16M · 85% Chaos Res</span>
-        <span class="pill t-b">🔵 Non-CI Crit: 15.34M · IIR 114%–163%</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./arlimyyy-toad/">เปิดคู่มือ Doedre's Undoing (CI vs Non-CI) →</a>
-        <a class="btn-sec" href="./arlimyyy/">ดูคู่มือ Poisonburst Arrow เดิม ↗</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener">ดูโปรไฟล์ Arlimyyy บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Cruzzxd Level 94 (26 ธ.ค. 2026)</span>
-      </div>
-      <h2>Ice Shot — Deadeye</h2>
-      <p>อัปเดตล่าสุดหลังเจ้าตัวอัป Lv 94 + เปลี่ยนเข็มขัด Fate Strap ปิด Res 75% แล้ว · เน้นปลด Fork ใส่ Penetration, แก้ Mana -142/วิ, แหวน Pure DPS และแผน 4 ระดับงบ</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (&lt;1.5 Div): 335K DPS (+190%)</span>
-        <span class="pill t-m">🟡 Medium (~20 Div): 399K DPS (+245%)</span>
-        <span class="pill t-h">🟣 High (~220 Div): 542K DPS (+369%)</span>
-        <span class="pill t-b">🔵 BiS (650–1,300+ Div): 1.09M–1.16M DPS</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./cruzzxd/">เปิดคู่มือ Cruzzxd Level 94 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/stampcruz-6684/conquerorsofwraeclast/character/Cruzzxd" target="_blank" rel="noopener">ดูโปรไฟล์บน poe.ninja ↗</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · Arlimyyy Level 90 (27 ธ.ค. 2026)</span>
-      </div>
-      <h2>Poisonburst Arrow — Acolyte of Chayula</h2>
-      <p>อัปเดตจากโปรไฟล์สด Lv.90 · แก้ Spirit −20, Mana −86.4/วิ, Strength แดง 17/20 และแผนอัปเกรด 50–100 Divine ด้วยลิงก์ Trade2 Instant Buyout</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (1–2 Div): 352K · ปลด Spirit &amp; Str</span>
-        <span class="pill t-m">🟡 Phase 1 (15–17 Div): 583K (+59%)</span>
-        <span class="pill t-h">🟣 Phase 2 (55–60 Div): 620K · Fork ฟรี!</span>
-        <span class="pill t-b">🔵 Stretch (75–85 Div): 699K–848K DPS</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./arlimyyy/">เปิดคู่มือ Arlimyyy Level 90 →</a>
-        <a class="btn-sec" href="https://github.com/polaminggkub-debug/poe2-build-guides/blob/main/BUILD_GUIDE_STANDARD.md" target="_blank" rel="noopener">อ่านมาตรฐาน Build Guide v1.0 ↗</a>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px;">
-      <div class="pills">
-        <span class="pill t-b">PoE 2 Build Guide Standard v1.0</span>
-        <span class="pill t-c">อัปเดตล่าสุด · zArlimyz Level 97 (28 ธ.ค. 2026)</span>
-      </div>
-      <h2>Eviscerate — Master at Arms</h2>
-      <p>อัปเดตหลังเจ้าตัวจัด Mageblood + Kalandra's Touch + Morior Invictus 4S ครบแล้ว · Anoint Bestial Rage + Pure Brutality (+22.5% ฟรี!), แก้จุดตาย Chaos Res 32% → 75% และเตือนเพดาน Prism of Belief Level 40</p>
-      <div class="pills">
-        <span class="pill t-c">🟢 Cheap (&lt;1 Div): 4.45M DPS (+22.5%)</span>
-        <span class="pill t-m">🟡 Medium: 4.87M (+33.9%) · Evis L21</span>
-        <span class="pill t-h">🟣 High: 4.57M · Chaos 75% / EHP 58K</span>
-        <span class="pill t-b">🔵 BiS: 4.90M–5.21M · Eff Lv.40 MAX</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./zarlimyz/">เปิดคู่มือ zArlimyz Level 97 →</a>
-        <a class="btn-sec" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/zArlimyz" target="_blank" rel="noopener">ดูโปรไฟล์บน poe.ninja ↗</a>
-      </div>
-    </div>
+<main>
+<header><span>PATH OF EXILE 2</span><span>PATCH 1.0</span></header>
+<h1>เลือกบิลด์ที่จะแก้หรืออัปเกรด</h1>
+<div class="bar"><input type="search" aria-label="ค้นหาบิลด์" placeholder="ค้นหาสกิล ชื่อตัวละคร หรือปัญหา"><span role="status">5 คู่มือ</span></div>
+<article>
+  <img alt="Eviscerate" src="data:image/webp;base64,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">
+  <div>
+    <h2><a href="./chuckerrrr/">Eviscerate</a></h2>
+    <small>Master at Arms</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/Mother_Chucker91-2679/conquerorsofwraeclast/character/Chuckerrrr" target="_blank" rel="noopener" aria-label="โปรไฟล์ Chuckerrrr บน poe.ninja">Chuckerrrr ↗</a><small>Lv.80 · 30 ธ.ค. 2026</small></div>
   </div>
-  <footer>PoE 2 Conquerors of Wraeclast (Patch 1.0) · Static GitHub Pages Build Hub</footer>
+  <div><b>ถือ Off-hand ไม่ได้</b><small>เช็ก Strength และย้ายแต้มก่อนซื้ออาวุธ</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 3 Chaos</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <img alt="Doedre’s Undoing" src="data:image/webp;base64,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">
+  <div>
+    <h2><a href="./arlimyyy-toad/">Doedre’s Undoing</a></h2>
+    <small>Acolyte of Chayula</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener" aria-label="โปรไฟล์ Arlimyyy บน poe.ninja">Arlimyyy ↗</a><small>Lv.91 · 29 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>เลือก CI หรือ Non-CI</b><small>เทียบพลังป้องกัน ดาเมจ และ Item Rarity สำหรับ T16 Expedition</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <img alt="Eviscerate" src="data:image/webp;base64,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">
+  <div>
+    <h2><a href="./zarlimyz/">Eviscerate</a></h2>
+    <small>Master at Arms</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/zArlimyz" target="_blank" rel="noopener" aria-label="โปรไฟล์ zArlimyz บน poe.ninja">zArlimyz ↗</a><small>Lv.97 · 28 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>เพิ่ม Chaos Res จาก 32% เป็น 75%</b><small>ปรับ Anoint และเช็กเพดานเลเวลสกิลเมื่อมี Mageblood แล้ว</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <img alt="Ice Shot" src="data:image/webp;base64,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">
+  <div>
+    <h2><a href="./cruzzxd/">Ice Shot</a></h2>
+    <small>Deadeye</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/stampcruz-6684/conquerorsofwraeclast/character/Cruzzxd" target="_blank" rel="noopener" aria-label="โปรไฟล์ Cruzzxd บน poe.ninja">Cruzzxd ↗</a><small>Lv.94 · 26 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>ยิงแล้ว Mana หมดเร็ว</b><small>แก้ Mana ที่ขาด 142 ต่อวินาที แล้วเปลี่ยนซัพพอร์ตแทน Fork</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">ต่ำกว่า 1.5 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<article>
+  <img alt="Poisonburst Arrow" src="data:image/webp;base64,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">
+  <div>
+    <h2><a href="./arlimyyy/">Poisonburst Arrow</a></h2>
+    <small>Acolyte of Chayula</small>
+    <div class="entry"><a class="profile" href="https://poe.ninja/poe2/profile/nipiarm-1234/conquerorsofwraeclast/character/Arlimyyy" target="_blank" rel="noopener" aria-label="โปรไฟล์ Arlimyyy บน poe.ninja">Arlimyyy ↗</a><small>Lv.90 · 27 ธ.ค. 2026</small></div>
+  </div>
+  <div><b>Spirit ขาด 20 และ Mana ฟื้นไม่ทัน</b><small>จัดบัฟใหม่ เช็ก Strength แล้ววางแผนเปลี่ยนแหวน</small></div>
+  <aside><div><small>งบแผนแรก</small> <span class="price">1–2 Div</span></div><span class="open">เปิดคู่มือ →</span></aside>
+</article>
+<p hidden>ไม่พบคู่มือ ลองค้นด้วยชื่อสกิลหรือชื่อตัวละคร</p>
+<footer><span>Conquerors of Wraeclast · ราคาอ้างอิงวันที่ทำไกด์</span><a href="https://github.com/polaminggkub-debug/poe2-build-guides/blob/main/BUILD_GUIDE_STANDARD.md">มาตรฐานการเขียนคู่มือ ↗</a></footer>
+</main>
+<script>
+const search = document.querySelector('input');
+const rows = [...document.querySelectorAll('article')];
+function filter() {
+  const words = search.value.trim().toLowerCase().replaceAll("'",'’').split(/\s+/);
+  let count = 0;
+  for (const row of rows) {
+    const text = row.textContent.toLowerCase();
+    row.hidden = !words.every(word => text.includes(word));
+    if (!row.hidden) count++;
+  }
+  document.querySelector('[role=status]').textContent = count + ' คู่มือ';
+  document.querySelector('p').hidden = count > 0;
+}
+search.addEventListener('input',filter);
+window.addEventListener('pageshow',filter);
+</script>
 </body>
 </html>
